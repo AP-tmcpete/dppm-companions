@@ -1,0 +1,110 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DPPM Sem 2 — Student Companions</title>
+<style>
+:root{color-scheme:light;--bg:#faf9f7;--card:#fff;--ink:#1f1d1a;--muted:#6b6760;--line:#e7e3dc;--blue:#0c447c;--blue-bg:#e6f1fb;--green:#1f6b3a;--amber:#8a5a00;--amber-bg:#fdf0d9}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.55}
+.wrap{max-width:980px;margin:0 auto;padding:26px 18px 80px}
+h1{font-size:25px;margin:0 0 3px}.sub{color:var(--muted);font-size:14px;margin:0}
+.note{background:var(--blue-bg);border:1px solid #cfe0f3;border-radius:12px;padding:12px 14px;margin:18px 0;font-size:13.5px}
+.cd{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0}
+.cd .box{flex:1;min-width:200px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:15px}
+.cd .box.final{border-color:var(--blue);background:var(--blue-bg)}
+.cd .lbl{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.cd .num{font-size:30px;font-weight:700;line-height:1.1}.cd .num small{font-size:13px;font-weight:500;color:var(--muted)}
+h2{font-size:15px;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:13.5px;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th,td{text-align:left;padding:8px 11px;border-bottom:1px solid var(--line)}th{background:#f3f0ea;font-size:11px;text-transform:uppercase;letter-spacing:.03em;color:var(--muted)}tr:last-child td{border-bottom:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin-top:6px}
+.card{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:15px 16px;text-decoration:none;color:inherit;transition:border-color .15s,transform .05s}
+.card:hover{border-color:var(--blue);transform:translateY(-1px)}
+.card .ic{font-size:30px;flex:none}.card .body{flex:1}.card .nm{font-weight:650;font-size:15.5px}
+.card .ex{font-size:12.5px;color:var(--muted);margin:1px 0 5px}.card .ex b{color:var(--ink)}
+.card .ct{font-size:12px;color:var(--green);font-weight:600}.card .tabs{font-size:11.5px;color:var(--muted);margin-top:3px}
+.card .go{color:var(--blue);font-weight:700;font-size:13px;flex:none}
+footer{margin-top:28px;font-size:12px;color:var(--muted);text-align:center;line-height:1.5}
+</style></head><body><div class="wrap">
+<h1>🎓 DPPM Semester 2 — Student Companions</h1>
+<p class="sub">UMI · Postgraduate Diploma in Project Planning &amp; Management · 2025/2026 · interactive revision apps for all six modules</p>
+<div class="note">📌 <b>How to use:</b> click any module below to open its companion — each has Dashboard, Study Notes, MCQ Rapid-Fire, Flashcards, Exam Mode and a calculation/drills tab. Your progress is saved <b>in your own browser on your own device</b>, so everyone tracks their own revision. Works offline. Use the blue bar at the top of each module to jump between modules. <b>First time? Open "READ ME FIRST.txt" in this folder.</b></div>
+<div class="cd">
+  <div class="box final"><div class="lbl">Final exams begin</div><div class="num" id="cd">– <small>days</small></div><div style="font-size:13px;margin-top:3px">Mon 29 June → Sat 4 July 2026</div></div>
+  <div class="box"><div class="lbl">Modules</div><div class="num">6</div><div style="font-size:13px;margin-top:3px;color:var(--muted)">fully interactive</div></div>
+</div>
+<h2>🗓️ Final exam schedule</h2>
+<table><tr><th>Date</th><th>Day</th><th>Module</th><th>Examiner</th></tr>
+<tr><td>29 Jun</td><td>Mon</td><td>Project Risk &amp; Disaster Management</td><td>Dr. P. Malunda</td></tr>
+<tr><td>30 Jun</td><td>Tue</td><td>Project Cost Management</td><td>Mr. W. Othieno</td></tr>
+<tr><td>01 Jul</td><td>Wed</td><td>Project Monitoring &amp; Evaluation</td><td>Dr. B. Kisitu</td></tr>
+<tr><td>02 Jul</td><td>Thu</td><td>Project Procurement Management</td><td>Dr. J.P. Settumba</td></tr>
+<tr><td>03 Jul</td><td>Fri</td><td>Research Methods</td><td>Dr. P. Malunda</td></tr>
+<tr><td>04 Jul</td><td>Sat</td><td>Project Quality Management</td><td>Dr. B. Kisitu</td></tr></table>
+<h2>📚 Open a module</h2>
+<div class="grid">
+   <a class="card" href="quality.html">
+     <div class="ic">🎓</div>
+     <div class="body">
+       <div class="nm">Project Quality Management</div>
+       <div class="ex">Final exam: <b>Sat 4 Jul</b></div>
+       <div class="ct">Full notes · MCQ · flashcards · exam · the reference module</div>
+       <div class="tabs">Dashboard · Notes · MCQ · Flashcards · Exam · Pareto & CoQ drills</div>
+     </div>
+     <div class="go">Open ▸</div>
+   </a>
+   <a class="card" href="cost.html">
+     <div class="ic">🧮</div>
+     <div class="body">
+       <div class="nm">Project Cost Management</div>
+       <div class="ex">Final exam: <b>Tue 30 Jun</b></div>
+       <div class="ct">23 notes · 35 MCQs · 122 flashcards · 41 exam Qs</div>
+       <div class="tabs">Dashboard · Notes · MCQ · Flashcards · Exam · EVM & Ratios drills</div>
+     </div>
+     <div class="go">Open ▸</div>
+   </a>
+   <a class="card" href="risk.html">
+     <div class="ic">🎲</div>
+     <div class="body">
+       <div class="nm">Project Risk & Disaster Mgmt</div>
+       <div class="ex">Final exam: <b>Mon 29 Jun</b></div>
+       <div class="ct">33 notes · 29 MCQs · 108 flashcards · 30 exam Qs</div>
+       <div class="tabs">Dashboard · Notes · MCQ · Flashcards · Exam · EMV & Risk drills</div>
+     </div>
+     <div class="go">Open ▸</div>
+   </a>
+   <a class="card" href="mne.html">
+     <div class="ic">📊</div>
+     <div class="body">
+       <div class="nm">Project Monitoring & Evaluation</div>
+       <div class="ex">Final exam: <b>Wed 1 Jul</b></div>
+       <div class="ct">46 notes · 28 MCQs · 36 flashcards · 42 exam Qs</div>
+       <div class="tabs">Dashboard · Notes · MCQ · Flashcards · Exam · Results-chain & DAC drills</div>
+     </div>
+     <div class="go">Open ▸</div>
+   </a>
+   <a class="card" href="procurement.html">
+     <div class="ic">🏷️</div>
+     <div class="body">
+       <div class="nm">Project Procurement Mgmt</div>
+       <div class="ex">Final exam: <b>Thu 2 Jul</b></div>
+       <div class="ct">29 notes · 28 MCQs · 110 flashcards · 33 exam Qs</div>
+       <div class="tabs">Dashboard · Notes · MCQ · Flashcards · Exam · Bid & Method drills</div>
+     </div>
+     <div class="go">Open ▸</div>
+   </a>
+   <a class="card" href="research.html">
+     <div class="ic">🔬</div>
+     <div class="body">
+       <div class="nm">Research Methods</div>
+       <div class="ex">Final exam: <b>Fri 3 Jul</b></div>
+       <div class="ct">18 notes · 40 MCQs · 83 flashcards · 29 exam Qs</div>
+       <div class="tabs">Dashboard · Notes · MCQ · Flashcards · Exam · Methods drills</div>
+     </div>
+     <div class="go">Open ▸</div>
+   </a>
+</div>
+<footer><div style="font-weight:700;color:var(--ink)">© 2026 Peter Arutu · shared for classmates' revision · CC BY-NC 4.0</div>
+<div>Independent study aids provided "as is", drawn from UMI course materials &amp; past papers. Not affiliated with or endorsed by UMI. Always study alongside the official course materials.</div></footer>
+<script>
+(function(){var t=new Date(2026,5,29),n=new Date();n.setHours(0,0,0,0);var d=Math.round((t-n)/86400000);
+var e=document.getElementById('cd');e.innerHTML=d>0?d+' <small>day'+(d===1?'':'s')+'</small>':(d===0?'today':'in progress');})();
+</script>
+</div></body></html>

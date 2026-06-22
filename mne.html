@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<!-- Project Quality Management Student Companion · by Peter Arutu -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project Monitoring & Evaluation Student Companion</title>
+<style>
+:root{
+  color-scheme: light;
+  --bg:#f6f7fb; --card:#ffffff; --ink:#1d2333; --muted:#6b7280; --line:#e6e8f0;
+  --indigo:#4f46e5; --indigo-soft:#eef0ff; --teal:#0d9488; --teal-soft:#e6f7f4;
+  --amber:#d97706; --amber-soft:#fff4e3; --red:#dc2626; --green:#16a34a; --green-soft:#e8f7ec;
+  --crit:#dc2626; --high:#d97706; --med:#0d9488;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:18px 16px 80px}
+h1,h2,h3{margin:0 0 .3em}
+h1{font-size:22px;letter-spacing:-.3px}
+.sub{color:var(--muted);font-size:13px;margin:0 0 16px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px;position:sticky;top:0;z-index:20;background:linear-gradient(var(--bg),var(--bg) 70%,rgba(246,247,251,0));padding:10px 0}
+.tab{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:9px 13px;border-radius:10px;cursor:pointer;font-weight:600;font-size:13.5px;transition:.15s}
+.tab:hover{border-color:var(--indigo)}
+.tab.on{background:var(--indigo);color:#fff;border-color:var(--indigo)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:0 0 16px;box-shadow:0 1px 2px rgba(20,20,50,.03)}
+.grid{display:grid;gap:12px}
+.g3{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.stat{background:var(--indigo-soft);border-radius:12px;padding:14px;text-align:center}
+.stat .n{font-size:26px;font-weight:800;color:var(--indigo);line-height:1}
+.stat .l{font-size:12px;color:var(--muted);margin-top:4px}
+.chip{display:inline-block;font-size:11px;font-weight:700;padding:3px 8px;border-radius:20px;vertical-align:middle}
+.c-crit{background:#fdeaea;color:var(--crit)} .c-high{background:var(--amber-soft);color:var(--high)} .c-med{background:var(--teal-soft);color:var(--med)}
+.topicrow{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.topicrow:last-child{border:0}
+.topicrow .ic{font-size:22px;width:30px;text-align:center}
+.topicrow .nm{flex:1;font-weight:600}
+.prog{height:8px;background:var(--line);border-radius:8px;overflow:hidden;width:120px}
+.prog>i{display:block;height:100%;background:var(--teal);border-radius:8px;transition:width .4s}
+.pct{font-size:12px;color:var(--muted);width:36px;text-align:right}
+button.act{border:0;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer;font-size:14px}
+.btn-i{background:var(--indigo);color:#fff} .btn-t{background:var(--teal);color:#fff}
+.btn-g{background:#eef1f6;color:var(--ink)} .btn-ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+button.act:hover{filter:brightness(1.05)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.spread{justify-content:space-between}
+.filterbtn{border:1px solid var(--line);background:var(--card);padding:6px 11px;border-radius:20px;cursor:pointer;font-size:12.5px;font-weight:600}
+.filterbtn.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.muted{color:var(--muted)}
+.q{font-size:16px;font-weight:600;margin:6px 0 14px}
+.opt{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);padding:12px 14px;border-radius:10px;margin-bottom:9px;cursor:pointer;font-size:14.5px;transition:.12s}
+.opt:hover{border-color:var(--indigo);background:var(--indigo-soft)}
+.opt.correct{background:var(--green-soft);border-color:var(--green);font-weight:600}
+.opt.wrong{background:#fdeaea;border-color:var(--red)}
+.opt.dim{opacity:.6}
+.explain{background:#f3f4ff;border-left:4px solid var(--indigo);padding:11px 14px;border-radius:0 8px 8px 0;font-size:13.5px;margin-top:6px}
+.flash{perspective:1400px;height:280px;margin:0 0 12px;cursor:pointer}
+.flash-inner{position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d}
+.flash.flip .flash-inner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;border-radius:14px;border:1px solid var(--line);padding:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.face.front{background:linear-gradient(135deg,#eef0ff,#fff)}
+.face.back{background:linear-gradient(135deg,#e6f7f4,#fff);transform:rotateY(180deg);overflow:auto;justify-content:flex-start}
+.face .lbl{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.face .term{font-size:21px;font-weight:800}
+.face.back .body{font-size:14px;text-align:left;width:100%}
+.exam-item{border:1px solid var(--line);border-radius:12px;margin-bottom:12px;overflow:hidden}
+.exam-head{padding:14px 16px;cursor:pointer;display:flex;gap:10px;align-items:flex-start;background:var(--card)}
+.exam-head:hover{background:var(--indigo-soft)}
+.exam-head .mk{flex-shrink:0;font-size:11px;font-weight:800;color:var(--indigo);background:var(--indigo-soft);padding:3px 9px;border-radius:20px}
+.exam-body{padding:0 16px;max-height:0;overflow:hidden;transition:max-height .35s ease,padding .35s}
+.exam-body.open{max-height:3000px;padding:4px 16px 16px}
+.ans{background:#fafbff;border:1px dashed var(--line);border-radius:10px;padding:12px 14px;margin-top:10px}
+.ans h4{margin:.2em 0 .4em;color:var(--teal);font-size:13px}
+table{border-collapse:collapse;width:100%;font-size:13px;margin:8px 0}
+th,td{border:1px solid var(--line);padding:6px 9px;text-align:left}
+th{background:var(--indigo-soft)}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+tr.vital td{background:var(--green-soft);font-weight:600}
+tr.line80 td{border-bottom:2px solid var(--red)}
+.kicker{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--indigo);font-weight:700;margin-bottom:4px}
+.note{font-size:12.5px;color:var(--muted);margin-top:10px}
+canvas{max-width:100%}
+.pill{font-size:11px;background:#eef1f6;border-radius:20px;padding:2px 9px;color:var(--muted);font-weight:600}
+.hidden{display:none!important}
+.center{text-align:center}
+.big{font-size:34px;font-weight:800}
+.formula{font-family:"Cambria Math",Georgia,serif;font-style:italic;background:#f3f4ff;padding:2px 7px;border-radius:6px}
+.classify-item{border:1px solid var(--line);border-radius:9px;padding:9px 11px;margin-bottom:7px;font-size:13.5px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.mini{border:0;border-radius:7px;padding:4px 9px;font-size:12px;font-weight:600;cursor:pointer;background:#eef1f6}
+.mini.sel{background:var(--indigo);color:#fff}
+.tagok{color:var(--green);font-weight:700}.tagno{color:var(--red);font-weight:700}
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:24px}
+@media(max-width:560px){.flash{height:320px}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+<nav style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:9px 11px;margin:0 0 14px;background:#0c447c;border-radius:12px;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif"><a href="index.html" style="color:#fff;text-decoration:none;font-weight:700;font-size:13px;margin-right:6px">⬇ All Modules</a><a href="quality.html" style="background:rgba(255,255,255,.14);color:#fff;text-decoration:none;padding:4px 10px;border-radius:20px;font-size:12.5px;white-space:nowrap">🎓 Quality</a><a href="cost.html" style="background:rgba(255,255,255,.14);color:#fff;text-decoration:none;padding:4px 10px;border-radius:20px;font-size:12.5px;white-space:nowrap">🧮 Cost</a><a href="risk.html" style="background:rgba(255,255,255,.14);color:#fff;text-decoration:none;padding:4px 10px;border-radius:20px;font-size:12.5px;white-space:nowrap">🎲 Risk & Disaster</a><a href="mne.html" style="background:#fff;color:#0c447c;text-decoration:none;padding:4px 10px;border-radius:20px;font-size:12.5px;white-space:nowrap">📊 Monitoring & Evaluation</a><a href="procurement.html" style="background:rgba(255,255,255,.14);color:#fff;text-decoration:none;padding:4px 10px;border-radius:20px;font-size:12.5px;white-space:nowrap">🏷️ Procurement</a><a href="research.html" style="background:rgba(255,255,255,.14);color:#fff;text-decoration:none;padding:4px 10px;border-radius:20px;font-size:12.5px;white-space:nowrap">🔬 Research Methods</a></nav>
+  <div class="row spread" style="align-items:flex-end">
+    <div>
+      <h1>🎓 Project Monitoring & Evaluation Student Companion</h1>
+      <p class="sub">UMI · DPPM Semester 2 · Live, resumable practice across 7 units · <b>Created by Peter Arutu</b> · © 2026</p>
+    </div>
+    <button class="filterbtn" id="resetBtn" title="Clear all saved progress">↺ Reset progress</button>
+  </div>
+
+  <div class="bar" id="tabs">
+    <button class="tab on" data-m="dash">📊 Dashboard</button>
+    <button class="tab" data-m="notes">📖 Study Notes</button>
+    <button class="tab" data-m="mcq">⚡ MCQ Rapid-Fire</button>
+    <button class="tab" data-m="flash">🃏 Flashcards</button>
+    <button class="tab" data-m="exam">📝 Exam Mode</button>
+    <button class="tab" data-m="pareto">📊 Results-Chain & DAC Drills</button>
+  </div>
+
+  <!-- DASHBOARD -->
+  <section id="dash"></section>
+
+  <!-- NOTES -->
+  <section id="notes" class="hidden"></section>
+
+  <!-- MCQ -->
+  <section id="mcq" class="hidden"></section>
+
+  <!-- FLASH -->
+  <section id="flash" class="hidden"></section>
+
+  <!-- EXAM -->
+  <section id="exam" class="hidden"></section>
+
+  <!-- PARETO -->
+  <section id="pareto" class="hidden"></section>
+
+  <footer>
+    <div style="font-weight:700;color:var(--ink)">© 2026 Peter Arutu · Licensed under CC BY-NC 4.0</div>
+    <div>Project Monitoring & Evaluation Student Companion — created by Peter Arutu. You may share and adapt this work for <b>non-commercial</b> use <b>with attribution to the author</b>; commercial use is not permitted.</div>
+    <div style="margin-top:6px">Disclaimer: this is an independent study aid provided “as is”, with no warranty of accuracy or fitness for any purpose, and is not affiliated with or endorsed by any university, examination body or certification organisation. Always study alongside the official course materials. Progress is saved locally in your browser.</div>
+  </footer>
+</div>
+
+<script>
+/* ============================ DATA ============================ */
+const TOPICS=[{"id":"unit1","name":"Overview of M&E","icon":"🧭","pri":"CORE","cls":"c-crit"},{"id":"unit2","name":"Program Evaluation, Theories & Undertaking an Evaluation","icon":"🔬","pri":"CORE","cls":"c-crit"},{"id":"unit3","name":"Key Aspects in Undertaking an Evaluation","icon":"🧩","pri":"CORE","cls":"c-crit"},{"id":"unit4","name":"Monitoring & Performance Management","icon":"📡","pri":"CORE","cls":"c-high"},{"id":"unit5","name":"Linking Planning & Monitoring to Accountability","icon":"🔗","pri":"HIGH","cls":"c-high"},{"id":"unit6","name":"Writing Terms of Reference & Inception Reports","icon":"📋","pri":"HIGH","cls":"c-med"},{"id":"unit7","name":"M&E Tools, Analysis & Communicating Findings","icon":"📊","pri":"HIGH","cls":"c-med"}];
+const TNAME=Object.fromEntries(TOPICS.map(t=>[t.id,t.name]));
+const NOTES={"unit1":[{"h":"Monitoring vs Evaluation","html":"<p>Monitoring = continuous, internal, routine progress tracking ('doing it right?'); Evaluation = periodic, more objective judgement of merit, worth &amp; value ('was it worthwhile?'). M&amp;E exists because the sector is results- and accountability-oriented.</p>"},{"h":"Indicators, Parameters & Types","html":"<p>Two lenses for WHAT is tracked: indicators-of-performance and evaluation-parameters. Indicators map to the results chain.</p>"},{"h":"Concept — M&E Systems, Frameworks & Plans","html":"<p>IFAD parts; USAID 12 components; the M&amp;E matrix.</p>"},{"h":"Key terms & definitions","html":"<ul><li><b>Coherence:</b> Consistency of an intervention with humanitarian/human-rights considerations &amp; socio-cultural attributes; internal &amp; external dimensions.</li><li><b>Attribution:</b> Establishing that observed change was caused by the intervention (vs contribution among many factors).</li><li><b>Critical path:</b> The longest connected path through a network; has zero float; EST = LST on it; delay here delays the whole project.</li><li><b>Float / slack:</b> Spare time on non-critical activities — delay possible without delaying project completion.</li><li><b>Triangulation:</b> Using multiple methods/sources to corroborate findings and strengthen credibility.</li><li><b>Counterfactual:</b> What would have happened without the intervention; basis for credible impact claims.</li><li><b>Likert scale:</b> Attitude scaling, codes 1–5; scale value = Σ(item scores) ÷ number of items, between 1.0 and 5.0.</li><li><b>Levels of measurement:</b> Nominal (name only), ordinal (rank), interval (equal spacing, no true zero), ratio (true zero).</li></ul>"}],"unit2":[{"h":"Program Evaluation & Program Theory","html":"<p>Evaluation judges whether a service meets needs at reasonable cost without unacceptable side-effects. Program theory selects the CRITERIA of judgement — without it, evaluation happens 'in a conceptual vacuum'.</p>"},{"h":"Undertaking an Evaluation (Rationale, Myths, Baseline)","html":"<p>Useful evaluation is decision-driven, not purity-driven: the '20–80 rule' — better a simple evaluation than none. Nine myths dismantled (Patton's utilization-focused turn).</p>"},{"h":"Types of Research Designs","html":"<p>Designs trade rigor vs feasibility: pre-experimental &lt; quasi-experimental &lt; experimental (gold standard); ex-post-facto as fallback.</p>"},{"h":"Concept — Design Tools (Problem/Objective Tree, LFA)","html":"<p>4×4 logframe; vertical logic &amp; assumptions.</p>"},{"h":"Concept — Types of Evaluation & Questions","html":"<p>Formative/summative; ex-ante…ex-post; normative vs cause-effect.</p>"},{"h":"Key terms & definitions","html":"<ul><li><b>Evaluation:</b> Periodic, systematic determination of the merit, worth or value of an intervention; more objective; feeds lessons (Scriven 1991).</li><li><b>Formative evaluation:</b> Conducted during a project to improve its strategy/functioning (e.g. reviews).</li><li><b>Summative evaluation:</b> Draws lessons from a completed/terminating project; all terminal evaluations are summative.</li><li><b>Ex-post evaluation:</b> Conducted after project life (≈3–5+ yrs) to capture impact — also called impact evaluation.</li><li><b>Theory of change / Program theory:</b> Tool to select criteria &amp; model how inputs lead to outcomes; without it evaluation is 'a conceptual vacuum'.</li><li><b>Logical Framework (LFA):</b> 4×4 matrix: rows goal/purpose/outputs/activities; columns narrative/OVIs/MOVs/assumptions.</li><li><b>Problem tree:</b> Roots = causes, trunk = core problem, branches = effects; converted to an objective tree (means→ends).</li></ul>"}],"unit3":[{"h":"Major Considerations (Goals/Process/Outcome)","html":"<p>The evaluation PLAN is the most important phase. Three foci: goals-based, process, outcomes (benefits to clients — not units of service).</p>"},{"h":"Stakeholder Engagement & Budgeting","html":"<p>You cannot evaluate without engaging stakeholders — they can help or disrupt. A realistic budget forces implementation thinking.</p>"},{"h":"Concept — OECD-DAC Criteria & Standards","html":"<p>Six criteria incl. coherence; utility/feasibility/propriety/accuracy.</p>"},{"h":"Key terms & definitions","html":"<ul><li><b>Relevance:</b> Appropriateness/importance of goals &amp; objectives relative to assessed needs &amp; priorities.</li><li><b>Effectiveness:</b> Extent to which an activity achieves its purpose; implicitly includes timeliness.</li><li><b>Efficiency:</b> Outputs achieved relative to inputs; compares alternative approaches.</li><li><b>Sustainability:</b> Potential continuity of project deliverables after the termination date.</li><li><b>Standard deviation:</b> Average distance of observations from the group mean; in a normal curve 68% lie within 1σ, 95% within 2σ, 99.7% within 3σ.</li></ul>"},{"h":"Synthesis — 6 · Synthesis prompts (Phase 4, L4)","html":"<p>Use these to practise \"elevate to discourse.\" Model keys are in the live artifact's Drill.</p><ul><li><b>Trace the shift</b> from the logframe/results agenda to complexity-aware, theory-based evaluation. What drove it, and what does the handbook's framing miss?</li><li>The handbook calls the RCT the \"gold standard\" (2.3) yet endorses pragmatism (2.2). <b>Reconcile</b> using the modern <i>methods-appropriateness</i> position (Stern et al. 2012).</li><li>\"Donor-driven M&amp;E produces accountability without learning.\" <b>Connect</b> the conventional-vs-participatory split to the accountability-vs-learning debate and propose a reconciliation.</li><li><b>Critique</b> the handbook's World-Bank/Western framing (Unit 5) from a <i>Made in Africa Evaluation</i> perspective. What would a contextually grounded Ugandan M&amp;E system change?</li><li><b>Position</b> Uganda's public-sector M&amp;E (OPM, NDP III, PDM) within the global results agenda. Where does it inherit the rigor-vs-use and attribution-vs-contribution tensions?</li></ul><p>---</p><p><i>End of Phase 4 — the four-phase protocol is now complete. This file pairs with the live Study Studio artifact, where the debates, paradigm timeline, concept→literature map, and these synthesis prompts are interactive.</i></p>"}],"unit4":[{"h":"Understanding Performance Management","html":"<p>Performance MANAGEMENT is the larger domain; performance MEASUREMENT is a component. Continuous, strategic, integrated; about getting results via shared vision, not coercion.</p>"},{"h":"Performance Mgmt in the Work System","html":"<p>A sustainable system needs defined duties, measurable goals, priorities, standards, ongoing 360° feedback, records, improvement plans.</p>"},{"h":"Participatory vs Conventional M&E","html":"<p>The distinguishing question is WHO is involved and WHO controls decisions: 'stakeholders evaluate, outsiders facilitate'. Any tool can be participatory by use.</p>"},{"h":"Concept — Monitoring vs Evaluation","html":"<p>Time, purpose, who, formality, skills.</p>"},{"h":"Concept — Results-Based M&E / Results Chain","html":"<p>Inputs→Activities→Outputs→Outcomes→Impact; Kusek &amp; Rist 10 steps.</p>"},{"h":"Concept — Indicators, Baselines & Targets","html":"<p>SMART indicators; proxy; baseline=anchor, target=ambition.</p>"},{"h":"Concept — Performance Management","html":"<p>Management vs measurement; 5 components; link to results.</p>"},{"h":"Key terms & definitions","html":"<ul><li><b>Baseline:</b> A 'snapshot' of conditions before intervention; the reference against which change is measured; refreshed every 2–4 years.</li><li><b>Process indicator:</b> Spans Goal→Activity; linked to milestones; what implementers must do to generate results at all levels.</li><li><b>Input indicator:</b> Resources needed for activities (money, human resource, time, machinery, etc.).</li><li><b>Output indicator:</b> Immediate deliverables (goods/services) from executing activities.</li><li><b>Outcome indicator:</b> Beneficiary response to use of outputs — changed behaviour/attitudes/adoption.</li><li><b>Impact indicator:</b> Broad social, economic, political, cultural &amp; environmental consequences, traced beyond project life.</li><li><b>Ex-ante evaluation:</b> Conducted before a project begins to establish status &amp; set realistic targets.</li><li><b>Performance management:</b> Larger domain that includes performance measurement; continuous assessment of &amp; action on progress toward goals.</li></ul>"}],"unit5":[{"h":"Planning, Governance & Accountability","html":"<p>Planning, governance &amp; accountability are interdependent prerequisites for results; accountability is 'never automatic' and weak without sanctions/incentives. Corruption framed as a result of poor governance.</p>"},{"h":"M&E of Emergency Projects","html":"<p>Planning/monitoring/review/evaluation are as essential in emergencies but adapted to constraints &amp; speed; affected people are a resource, not a liability.</p>"},{"h":"Concept — Concept & Rationale of M&E","html":"<p>Why M&amp;E exists: results orientation, accountability, learning.</p>"},{"h":"Concept — Participatory vs Conventional M&E","html":"<p>Who controls; empowerment vs accountability.</p>"},{"h":"Concept — Challenges & Emergencies","html":"<p>Resistance, capacity, insider/outsider; emergency two-tier assessment.</p>"},{"h":"Key terms & definitions","html":"<ul><li><b>Participatory M&amp;E:</b> Collaborative process where stakeholders evaluate and outsiders facilitate; builds capacity &amp; empowerment.</li></ul>"},{"h":"Synthesis — 1 · The big picture — where this module sits","html":"<p>The handbook teaches a <b>results-based, project-cycle</b> model of M&amp;E. That model is itself the product of a 60-year evolution in the evaluation discipline, and it sits inside live debates the handbook largely presents as settled. Phase 4 reconnects the two: it treats each handbook concept as a <i>position</i> in a wider conversation, so you can argue it, qualify it, and place it historically.</p><p>The single most useful framing for exams: <b>M&amp;E has swung between two poles — accountability (proving) and learning (improving), and between rigor (controlled causal proof) and use (decisions actually made).</b> Almost every debate below is a variant of these two axes.</p><p>---</p>"}],"unit6":[{"h":"Terms of Reference (ToR)","html":"<p>The ToR is the critical first step to a credible evaluation — a contract/road map stating what, by whom, when. It fixes rationale, questions, design &amp; modalities.</p>"},{"h":"Writing ToR (How-To)","html":"<p>ToR move in logical order: background → objectives/users → questions → design → management → qualifications → deliverables → budget; detail scales with magnitude.</p>"},{"h":"Writing Inception Reports (IR)","html":"<p>The IR is the evaluator's post-contract road map; once approved it REPLACES the ToR as the 'Evaluation Work Plan'. Closes planning with a feasibility 'stamp of approval'.</p>"},{"h":"Concept — ToR & Inception Reports","html":"<p>Road maps; 15 IR elements; evaluation matrix.</p>"},{"h":"Key terms & definitions","html":"<ul><li><b>Terms of Reference (ToR):</b> Road-map document fixing rationale, questions, scope, design, deliverables, budget — the contract for an evaluation.</li><li><b>Inception Report (IR):</b> Evaluator's detailed post-contract work plan; once approved replaces the ToR; 15–20 pp, 15 elements.</li></ul>"},{"h":"Synthesis — 4 · Concept → literature map","html":"<p>A crosswalk from what the handbook teaches to the framework that names it and the thinkers behind it. Use this to \"cite up\" in essays.</p><p>| Handbook concept | Broader framework | Key thinkers / sources <i>(external)</i> |</p><p>|---|---|---|</p><p>| M vs E, results chain | <b>Results-Based Management; Theory of Change</b> | Kusek &amp; Rist (2004); OECD-DAC; UNDP RBM |</p><p>| Program theory / impact model (2.1) | <b>Theory-based evaluation; logic models</b> | Carol Weiss; Huey Chen; W.K. Kellogg logic-model guide |</p><p>| Evaluation parameters (relevance…efficiency) | <b>OECD-DAC criteria</b> (revised 2019, +coherence) | OECD-DAC |</p><p>| Research designs (2.3) | <b>Validity typology; quasi-experimentation</b> | Campbell &amp; Stanley (1963); Shadish, Cook &amp; Campbell (2002) |</p><p>| \"Gold standard\" RCT framing | <b>Credibility revolution</b> | Banerjee, Duflo, Kremer (Nobel 2019); Angrist &amp; Pischke |</p><p>| Proxy-indicator / attribution caveats | <b>Contribution analysis; realist evaluation</b> | Mayne; Pawson &amp; Tilley |</p><p>| Evaluation myths &amp; utility (2.2) | <b>Utilization-Focused Evaluation</b> | Patton (1978–) |</p><p>| Participatory vs conventional (4.3) | <b>Participatory development; PRA</b> | Robert Chambers; <i>critique:</i> Cooke &amp; Kothari (<i>Participation: The New Tyranny?</i>) |</p><p>| Performance management (4.1–4.2) | <b>New Public Management</b> | Hood (1991); Osborne &amp; Gaebler |</p><p>| Governance &amp; short/long route (5.1) | <b>Principal-agent; service-delivery accountability</b> | World Development Report 2004 |</p><p>| ToR / Inception Report / matrix (Unit 6) | <b>Evaluation governance &amp; quality standards</b> | UNEG Norms &amp; Standards; OECD-DAC Quality Standards |</p><p>| Emergency M&amp;E (5.2) | <b>Humanitarian standards</b> | Sphere Standards; ALNAP; adapted DAC (connectedness, coverage) |</p><p>| Communicating findings / use (7.4) | <b>Knowledge utilization &amp; evaluation influence</b> | Patton; Kirkhart |</p><p>---</p>"}],"unit7":[{"h":"Tools & Techniques (Network Analysis)","html":"<p>Projects most often fail because scheduling isn't taken seriously; network analysis (PERT/CPM, critical path, Gantt) coordinates tasks within fixed time &amp; resources.</p>"},{"h":"Qualitative Data Analysis","html":"<p>Data analysis is NOT neutral — tools rest on assumptions &amp; limits the manager must grasp. Qual analysis discerns/compares/interprets patterns &amp; themes.</p>"},{"h":"Quantitative Data Analysis","html":"<p>Moving from describing to inferring enters probability; test group differences, relationships &amp; models — and statistical relationship ≠ causation.</p>"},{"h":"Communicating M&E Findings","html":"<p>M&amp;E only serves its purpose once findings are communicated for decisions/learning; results-oriented mgmt focuses on outcomes/impact/sustainability over inputs/activities/outputs.</p>"},{"h":"Concept — Data: Types, Methods & Analysis","html":"<p>Qual/quant; triangulation; levels of measurement; multivariate.</p>"},{"h":"Concept — Reporting & Communicating Findings","html":"<p>Audiences; use of findings; barriers &amp; laxity.</p>"},{"h":"Key terms & definitions","html":"<ul><li><b>Monitoring:</b> Systematic, continuous (on-going) collection &amp; analysis of data on a project's progress over time; routine; done by all staff; feeds corrective action.</li><li><b>Indicator:</b> A variable that measures whether expected results are being achieved; can be quantitative or qualitative.</li><li><b>Proxy indicator:</b> An approximate stand-in used when no baseline/direct data exists; cannot fully attribute results to the project.</li><li><b>Evaluation matrix:</b> Roadmap table linking each question/sub-question to indicators, data sources, methods &amp; analysis.</li><li><b>Multivariate analysis:</b> Studying effects while controlling for other variables: multiple regression, regression with dummy variables, MCA.</li></ul>"},{"h":"Synthesis — 2 · Paradigm shifts (a timeline)","html":"<p>| Era | Dominant paradigm | What changed | Key thinkers / sources <i>(external)</i> |</p><p>|---|---|---|---|</p><p>| <b>1960s–70s</b> | Birth of social-program evaluation | Evaluation separates from research; the <b>formative/summative</b> and <b>merit/worth/value</b> vocabulary appears; the experimenting society. | Scriven (1967); Campbell; Suchman |</p><p>| <b>1980s</b> | Pluralism &amp; the qualitative turn | Push-back against pure experiments; <b>responsive, constructivist</b> evaluation; rise of <b>use</b> as a criterion. | Stake; Guba &amp; Lincoln (<i>Fourth Generation Evaluation</i>); Patton (<i>Utilization-Focused Evaluation</i>, 1978) |</p><p>| <b>1990s</b> | <b>New Public Management &amp; Results-Based Management</b> | \"Managing for results\"; the <b>logframe</b> is institutionalised by donors; <b>OECD-DAC</b> criteria standardised; performance budgeting. | Hood (1991); Osborne &amp; Gaebler; OECD-DAC; Kusek &amp; Rist (<i>Ten Steps</i>, 2004) |</p><p>| <b>2000s</b> | The <b>\"credibility revolution\"</b> / RCT movement | <b>RCTs framed as the \"gold standard\"</b>; evidence-based policy; impact-evaluation industry. <b>Counter-movement</b> immediately forms. | J-PAL — Banerjee, Duflo, Kremer (Nobel 2019); 3ie (2008); <i>counter:</i> Pawson &amp; Tilley (realist, 1997); Mayne (contribution analysis); Patton (developmental evaluation, 2011) |</p><p>| <b>2010s</b> | <b>Methods détente &amp; complexity</b> | \"Match the method to the question,\" not a method hierarchy; <b>mixed methods</b>; <b>adaptive management / CLA</b>; the <b>data revolution</b> &amp; <b>SDGs (2015)</b> scale up monitoring. | Stern et al. (2012, DFID); Greene (mixed methods); USAID CLA |</p><p>| <b>2019–2020s</b> | Standards refresh &amp; <b>decolonising evaluation</b> | <b>DAC criteria revised (2019): six criteria, adding <i>coherence</b></i>; equity-focused &amp; <b>Made in Africa Evaluation</b>; complexity-aware MEL; big-data/AI in M&amp;E. | OECD-DAC (2019); AfrEA; Chilisa (<i>Indigenous Research Methodologies</i>) |</p><p><b>Where the handbook sits:</b> squarely in the <b>1990s–2000s RBM/results paradigm</b> — logframe, results chain, DAC criteria, the \"gold standard\" framing. It already nods forward (it <i>does</i> list <b>coherence</b> and <b>interconnectedness</b> among parameters, and cites Patton's utilization turn), but it predates the methods-détente settlement and the decolonising critique. Naming that placement is itself a graduate-level move.</p><p>---</p>"},{"h":"Synthesis — 3 · The notable debates (deepening your five cross-cutting tensions)","html":"<p>Each debate is framed as two camps so you can argue either side — and then reconcile.</p><p style=\"margin:.5em 0 .15em\"><b>3.1 Rigor vs Pragmatism <i>(method hierarchy vs method appropriateness)</i></b></p><ul><li><b>Camp A — Experimentalist:</b> a counterfactual (RCT, else quasi-experimental) is required for credible causal claims; the RCT is the gold standard. <i>(J-PAL; Duflo)</i></li><li><b>Camp B — Pragmatist/pluralist:</b> many vital questions aren't RCT-able; match design to the question; <b>use</b> beats purity (\"20–80\"). <i>(Patton; Stern et al. 2012; Scriven's later work)</i></li><li><b>Handbook's internal contradiction:</b> 2.2 preaches pragmatism (\"better a simple evaluation than none\"), 2.3 crowns the RCT \"gold standard.\" The modern settlement (Stern 2012) dissolves the contradiction: <b>appropriateness, not hierarchy.</b></li></ul><p style=\"margin:.5em 0 .15em\"><b>3.2 Attribution vs Contribution</b></p><ul><li><b>Camp A:</b> isolate the project's effect via counterfactual designs → <b>attribution.</b></li><li><b>Camp B:</b> at outcome/impact many forces operate; seek <b>contribution</b> through theory-based, realist, or contribution analysis. <i>(Mayne; Pawson &amp; Tilley; Befani)</i></li><li><b>Bridge:</b> the handbook's own <b>proxy-indicator caveat</b> (\"not every result can with certainty be attributed to the project\") concedes the attribution problem — the door to contribution analysis.</li></ul><p style=\"margin:.5em 0 .15em\"><b>3.3 Accountability vs Learning <i>(upward vs downward accountability)</i></b></p><ul><li><b>Camp A:</b> M&amp;E exists to be <b>accountable upward</b> to funders/taxpayers (the audit/results lineage).</li><li><b>Camp B:</b> M&amp;E exists to <b>learn</b> and to <b>empower</b> beneficiaries (downward accountability; participatory M&amp;E). <i>(Chambers; Guijt)</i></li><li><b>The charge:</b> \"donor-driven M&amp;E produces accountability without learning.\" Maps directly onto the handbook's <b>conventional vs participatory</b> split (Unit 4.3) and <b>accountability</b> unit (5.1).</li></ul><p style=\"margin:.5em 0 .15em\"><b>3.4 Quantitative vs Qualitative → Mixed methods</b></p><ul><li>The old <b>\"paradigm wars\"</b> (positivist vs constructivist; Guba &amp; Lincoln) resolved pragmatically into <b>mixed methods</b>. <i>(Greene; Tashakkori &amp; Teddlie)</i></li><li><b>Handbook tell:</b> its rule \"<b>never use numbers/percentages with qualitative data</b>\" (7.2) is the <i>purist</i> line; contemporary practice treats quasi-statistics and integration more flexibly.</li></ul><p style=\"margin:.5em 0 .15em\"><b>3.5 Universal/Western framing vs Context / Decolonising evaluation</b></p><ul><li><b>Camp A:</b> global standards (<b>OECD-DAC, UNEG</b>) ensure comparability and quality.</li><li><b>Camp B:</b> <b>Made in Africa Evaluation</b> and indigenous/decolonising approaches challenge imported frameworks; insist on context-sensitive, culturally grounded evaluation. <i>(AfrEA; Chilisa)</i></li><li><b>Bridge:</b> the handbook is heavily <b>World-Bank/US-theorist framed</b> (Unit 5's GAC, WDR-style short/long routes) — exactly the framing this debate interrogates.</li></ul><p>---</p>"},{"h":"Synthesis — 5 · Real-world application — Uganda & the Global South","html":"<p>The handbook's tools live inside a real national system. Anchoring answers here shows applied mastery.</p><ul><li><b>National architecture:</b> the <b>Office of the Prime Minister (OPM)</b> coordinates government M&amp;E under the <b>National Policy on Public Sector Monitoring &amp; Evaluation (2013)</b>; the flagship output is the <b>Government Annual Performance Report (GAPR)</b>.</li><li><b>Planning–M&amp;E link:</b> the <b>National Planning Authority</b> drives <b>NDP III (2020/21–2024/25)</b> with a programme-based results framework — a live instance of RBM and the planning↔M&amp;E↔accountability chain (Unit 5).</li><li><b>Programmes you can cite:</b> <b>Parish Development Model (PDM, 2021/22)</b> with its <b>PDMIS</b> data system; <b>Emyooga (2019/20)</b>; <b>NAADS/Operation Wealth Creation</b> — all rich cases for indicators, baselines, evaluation designs, and the attribution problem.</li><li><b>Statistics &amp; SDGs:</b> the <b>Uganda Bureau of Statistics (UBOS)</b> anchors SDG monitoring and national surveys — the \"data revolution\" at country level.</li><li><b>Profession &amp; decolonising practice:</b> the <b>African Evaluation Association (AfrEA)</b>, national <b>VOPEs</b> (voluntary organisations of professional evaluators), and the <b>Made in Africa Evaluation</b> movement — the institutional home of debate 3.5.</li></ul><p>---</p>"}]};
+const MCQ=[{"t":"unit1","q":"The clearest distinction between monitoring and evaluation is that monitoring is:","o":["Periodic and external; evaluation is continuous","Continuous/routine (\"doing it right?\"); evaluation is periodic judgement of merit & worth","Only financial; evaluation only technical","Done after the project; evaluation before"],"a":1,"e":"Monitoring is continuous, internal, routine progress-tracking; evaluation is periodic, more objective judgement of merit, worth and value."},{"t":"unit1","q":"M&E primarily exists to support:","o":["Punishment of staff","Accountability, learning and results-based decision-making","Marketing only","Audit only"],"a":1,"e":"M&E serves results orientation, accountability and learning."},{"t":"unit1","q":"Which sequence is the correct results chain?","o":["Impact → Outcome → Output → Input","Inputs → Activities → Outputs → Outcomes → Impact","Outputs → Inputs → Impact","Outcomes → Outputs → Activities"],"a":1,"e":"Results chain: Inputs → Activities → Outputs → Outcomes → Impact."},{"t":"unit1","q":"An M&E plan differs from an M&E framework in that the plan is:","o":["A one-line statement","More detailed/operational (who collects what, when, how) than the higher-level framework","Identical to the logframe","Only the budget"],"a":1,"e":"The framework sets the structure; the M&E plan operationalises data collection roles, timing, tools and flow."},{"t":"unit2","q":"A Logical Framework (logframe) typically has columns for narrative summary, indicators, means of verification and:","o":["Budget lines","Assumptions/risks","Staff names","Donor logos"],"a":1,"e":"The 4th column captures assumptions/risks underpinning the results logic."},{"t":"unit2","q":"A problem tree is used to analyse:","o":["Budgets","Causes and effects of a core problem","Staff hierarchy","Procurement methods"],"a":1,"e":"Problem tree maps causes (roots) and effects (branches); the objective tree converts these into means-ends."},{"t":"unit2","q":"A Theory of Change explains:","o":["How and why a desired change is expected to happen","Only the budget","The audit trail","The procurement plan"],"a":0,"e":"ToC articulates the causal pathway and assumptions from activities to long-term change."},{"t":"unit2","q":"Formative evaluation differs from summative in that formative is:","o":["Done at the end to judge overall worth","Conducted during implementation to improve the programme","Only quantitative","Done by donors only"],"a":1,"e":"Formative improves during delivery; summative judges overall merit/worth, usually at the end."},{"t":"unit2","q":"An evaluation done before a project starts to assess likely effects is:","o":["Ex-post evaluation","Ex-ante (appraisal) evaluation","Mid-term review","Summative"],"a":1,"e":"Ex-ante (appraisal) assesses feasibility/likely effects before implementation; ex-post assesses after completion."},{"t":"unit4","q":"A good indicator should be:","o":["Vague and broad","SMART (Specific, Measurable, Achievable, Relevant, Time-bound)","Qualitative only","Set after data collection"],"a":1,"e":"Indicators should be SMART with a baseline, target and means of verification."},{"t":"unit4","q":"An OUTCOME indicator measures:","o":["Resources used","Goods/services delivered","Short/medium-term changes in behaviour or condition","Long-term societal change"],"a":2,"e":"Output = goods/services delivered; outcome = behavioural/condition change; impact = long-term change."},{"t":"unit4","q":"A baseline is:","o":["The final target","The starting-point measurement before intervention","A type of report","The budget"],"a":1,"e":"Baseline measures the situation before the intervention so change can be assessed against a target."},{"t":"unit4","q":"\"Means of verification\" refers to:","o":["The target value","The source/method used to obtain the indicator data","The responsible donor","The risk"],"a":1,"e":"Means of verification specify where/how indicator data will be collected."},{"t":"unit4","q":"Attribution differs from contribution in that attribution claims:","o":["The programme is one of several factors","The observed change was caused by the programme","No change occurred","Only correlation"],"a":1,"e":"Attribution = change caused by the intervention; contribution acknowledges multiple factors — often more credible."},{"t":"unit3","q":"The OECD-DAC criteria are relevance, coherence, effectiveness, efficiency, impact and:","o":["Sustainability","Profitability","Popularity","Speed"],"a":0,"e":"OECD-DAC: relevance, coherence, effectiveness, efficiency, impact and sustainability."},{"t":"unit3","q":"\"Did the intervention achieve its objectives?\" is the DAC criterion of:","o":["Relevance","Effectiveness","Efficiency","Sustainability"],"a":1,"e":"Effectiveness = extent to which objectives/results were achieved."},{"t":"unit3","q":"\"Were results achieved economically with the resources used?\" is:","o":["Efficiency","Impact","Relevance","Coherence"],"a":0,"e":"Efficiency relates outputs/outcomes to resources (cost, time)."},{"t":"unit3","q":"\"Will benefits continue after funding ends?\" is:","o":["Effectiveness","Sustainability","Relevance","Efficiency"],"a":1,"e":"Sustainability assesses continuation of benefits over time."},{"t":"unit3","q":"The four evaluation standards (Joint Committee) are utility, feasibility, accuracy and:","o":["Propriety","Profitability","Popularity","Punctuality"],"a":0,"e":"Utility, feasibility, propriety (ethics/fairness) and accuracy guide evaluation quality."},{"t":"unit5","q":"Participatory M&E differs from conventional M&E mainly by:","o":["Excluding beneficiaries","Actively involving stakeholders/beneficiaries in the process","Using only external experts","Avoiding data"],"a":1,"e":"Participatory M&E engages stakeholders in design, data and interpretation, building ownership and learning."},{"t":"unit5","q":"Linking planning, monitoring and accountability ensures that:","o":["Plans are ignored","Results inform decisions and stakeholders can hold the project to account","Only donors see results","Reports are hidden"],"a":1,"e":"A results-based system connects plans to monitoring data and accountability."},{"t":"unit6","q":"A Terms of Reference (ToR) for an evaluation should specify:","o":["Only the budget","Purpose, scope, objectives, questions, methodology, deliverables and timeline","Staff salaries only","The donor logo"],"a":1,"e":"A ToR defines why, what, how, who and when for the evaluation."},{"t":"unit6","q":"An inception report is produced:","o":["After the final report","Early, to confirm understanding, refine methodology and workplan","Only if requested by media","Never"],"a":1,"e":"The inception report sets out the refined approach, tools, workplan and issues before fieldwork."},{"t":"unit7","q":"Quantitative data are best analysed using:","o":["Thematic/content analysis","Statistics (descriptive & inferential)","Only quotations","No analysis"],"a":1,"e":"Quantitative → statistics; qualitative → thematic/content analysis."},{"t":"unit7","q":"Triangulation in M&E means:","o":["Using one source only","Using multiple methods/sources to corroborate findings","Ignoring qualitative data","Reporting late"],"a":1,"e":"Triangulation cross-checks findings across methods, sources or evaluators to improve validity."},{"t":"unit7","q":"When communicating findings, recommendations should be:","o":["Vague and optional","Specific, actionable and linked to the evidence","Hidden from stakeholders","Only verbal"],"a":1,"e":"Good reporting gives clear, actionable, evidence-based recommendations tailored to the audience."},{"t":"unit7","q":"A key challenge to M&E in practice is:","o":["Too much funding","Weak data systems, capacity gaps and low use of findings","Excess indicators only","Nothing"],"a":1,"e":"Common challenges: weak data quality/systems, limited capacity/resources, political pressure, low use of findings."},{"t":"unit1","q":"M&E \"standards\" are best described as:","o":["Legal penalties","Agreed norms guiding the quality, ethics and conduct of M&E","Indicator targets","Budget ceilings"],"a":1,"e":"Standards (utility, feasibility, propriety, accuracy) safeguard the quality and ethics of M&E."}];
+const FLASH=[{"t":"unit7","f":"Monitoring","b":"Systematic, continuous (on-going) collection & analysis of data on a project's progress over time; routine; done by all staff; feeds corrective action."},{"t":"unit2","f":"Evaluation","b":"Periodic, systematic determination of the merit, worth or value of an intervention; more objective; feeds lessons (Scriven 1991)."},{"t":"unit4","f":"Baseline","b":"A 'snapshot' of conditions before intervention; the reference against which change is measured; refreshed every 2–4 years."},{"t":"unit7","f":"Indicator","b":"A variable that measures whether expected results are being achieved; can be quantitative or qualitative."},{"t":"unit7","f":"Proxy indicator","b":"An approximate stand-in used when no baseline/direct data exists; cannot fully attribute results to the project."},{"t":"unit4","f":"Process indicator","b":"Spans Goal→Activity; linked to milestones; what implementers must do to generate results at all levels."},{"t":"unit4","f":"Input indicator","b":"Resources needed for activities (money, human resource, time, machinery, etc.)."},{"t":"unit4","f":"Output indicator","b":"Immediate deliverables (goods/services) from executing activities."},{"t":"unit4","f":"Outcome indicator","b":"Beneficiary response to use of outputs — changed behaviour/attitudes/adoption."},{"t":"unit4","f":"Impact indicator","b":"Broad social, economic, political, cultural & environmental consequences, traced beyond project life."},{"t":"unit2","f":"Formative evaluation","b":"Conducted during a project to improve its strategy/functioning (e.g. reviews)."},{"t":"unit2","f":"Summative evaluation","b":"Draws lessons from a completed/terminating project; all terminal evaluations are summative."},{"t":"unit4","f":"Ex-ante evaluation","b":"Conducted before a project begins to establish status & set realistic targets."},{"t":"unit2","f":"Ex-post evaluation","b":"Conducted after project life (≈3–5+ yrs) to capture impact — also called impact evaluation."},{"t":"unit3","f":"Relevance","b":"Appropriateness/importance of goals & objectives relative to assessed needs & priorities."},{"t":"unit1","f":"Coherence","b":"Consistency of an intervention with humanitarian/human-rights considerations & socio-cultural attributes; internal & external dimensions."},{"t":"unit3","f":"Effectiveness","b":"Extent to which an activity achieves its purpose; implicitly includes timeliness."},{"t":"unit3","f":"Efficiency","b":"Outputs achieved relative to inputs; compares alternative approaches."},{"t":"unit3","f":"Sustainability","b":"Potential continuity of project deliverables after the termination date."},{"t":"unit1","f":"Attribution","b":"Establishing that observed change was caused by the intervention (vs contribution among many factors)."},{"t":"unit2","f":"Theory of change / Program theory","b":"Tool to select criteria & model how inputs lead to outcomes; without it evaluation is 'a conceptual vacuum'."},{"t":"unit2","f":"Logical Framework (LFA)","b":"4×4 matrix: rows goal/purpose/outputs/activities; columns narrative/OVIs/MOVs/assumptions."},{"t":"unit2","f":"Problem tree","b":"Roots = causes, trunk = core problem, branches = effects; converted to an objective tree (means→ends)."},{"t":"unit1","f":"Critical path","b":"The longest connected path through a network; has zero float; EST = LST on it; delay here delays the whole project."},{"t":"unit1","f":"Float / slack","b":"Spare time on non-critical activities — delay possible without delaying project completion."},{"t":"unit1","f":"Triangulation","b":"Using multiple methods/sources to corroborate findings and strengthen credibility."},{"t":"unit1","f":"Counterfactual","b":"What would have happened without the intervention; basis for credible impact claims."},{"t":"unit6","f":"Terms of Reference (ToR)","b":"Road-map document fixing rationale, questions, scope, design, deliverables, budget — the contract for an evaluation."},{"t":"unit6","f":"Inception Report (IR)","b":"Evaluator's detailed post-contract work plan; once approved replaces the ToR; 15–20 pp, 15 elements."},{"t":"unit7","f":"Evaluation matrix","b":"Roadmap table linking each question/sub-question to indicators, data sources, methods & analysis."},{"t":"unit5","f":"Participatory M&E","b":"Collaborative process where stakeholders evaluate and outsiders facilitate; builds capacity & empowerment."},{"t":"unit4","f":"Performance management","b":"Larger domain that includes performance measurement; continuous assessment of & action on progress toward goals."},{"t":"unit1","f":"Likert scale","b":"Attitude scaling, codes 1–5; scale value = Σ(item scores) ÷ number of items, between 1.0 and 5.0."},{"t":"unit3","f":"Standard deviation","b":"Average distance of observations from the group mean; in a normal curve 68% lie within 1σ, 95% within 2σ, 99.7% within 3σ."},{"t":"unit1","f":"Levels of measurement","b":"Nominal (name only), ordinal (rank), interval (equal spacing, no true zero), ratio (true zero)."},{"t":"unit7","f":"Multivariate analysis","b":"Studying effects while controlling for other variables: multiple regression, regression with dummy variables, MCA."}];
+const EXAM=[{"t":"unit1","mk":"5","src":"M&E bank · Foundations (L1)","q":"Distinguish between monitoring and evaluation, citing at least three dimensions of difference.","a":["Time: monitoring continuous/on-going vs evaluation periodic/designated timeframes","Purpose: monitoring → corrective action on a live project; evaluation → lessons for the future/replication","Who: monitoring by every staff member (routine) vs evaluation often by an external, independent evaluator","Formality: monitoring informal/routine vs evaluation formal (ToR, contract, inception report)","Skills: monitoring routine vs evaluation needs specific technical competence + independence","Both still cover all levels of the results hierarchy; evaluation extends to goal/impact level"]},{"t":"unit1","mk":"10","src":"M&E bank · Foundations (L2)","q":"Why should project managers be concerned about measuring results?","a":["Results are the best accountability stewardship to stakeholders (governments/donors require accountable resource use)","Ascertains whether objectives/targets were met — only possible through data","Early-warning: deviations trigger corrective/administrative action","Identifies best practices to replicate & bad ones to avoid","Motivates implementers when targets are achieved","Monitoring outputs provide the base for evaluation decisions"]},{"t":"unit4","mk":"5","src":"M&E bank · Results-Based M&E (L1)","q":"Define the results chain and state what each link contributes.","a":["Inputs: resources (money, people, time, materials)","Activities: actions that convert inputs","Outputs: immediate tangible deliverables (goods/services)","Outcomes: beneficiary response/use of outputs — behaviour & attitude change (purpose level)","Impact: broad long-term social/economic/political/cultural/environmental consequences (goal level)","Monitoring traces activities→purpose; evaluation extends to goal/impact"]},{"t":"unit4","mk":"10","src":"M&E bank · Results-Based M&E (L3)","q":"Why are baselines and targets called the 'anchor and ambition' of a results-based system? What goes wrong when either is absent?","a":["Baseline = pre-intervention reference snapshot (the anchor) — without it you cannot measure change/attribute results","Target = the level of ambition set against the indicator — without it there is no benchmark for success or accountability","No baseline → cannot demonstrate change; no target → cannot judge adequacy of progress","Baseline established via baseline study (every 2–4 yrs); target derived from baseline + ambition","Rule: indicator → baseline (with date) → target (with date)"]},{"t":"unit2","mk":"5","src":"M&E bank · Design Tools (L1)","q":"Describe the structure of a problem tree and what each layer represents.","a":["Roots = underlying CAUSES of the core problem","Trunk = the core/focal problem (a negative existing state)","Branches = EFFECTS/consequences of the problem","Built participatorily; basis for the objective tree","Converted by restating negatives as positive desired states (cause→means, effect→ends)"]},{"t":"unit2","mk":"10","src":"M&E bank · Design Tools (L3)","q":"Critique the logical framework approach: identify limitations and a mitigation for each.","a":["Rigidity → keep it a living document; revise as context changes","Linearity (assumes simple cause→effect) → complement with theory of change / systems thinking","Blame-shifting via 'assumptions' column → make assumptions explicit, monitored & owned","Participation deficit (expert-driven) → use participatory LFA workshops with stakeholders","Indicator reductionism → mix qualitative evidence; avoid measuring only what is easy"]},{"t":"unit4","mk":"5","src":"M&E bank · Indicators (L1)","q":"Define an indicator and distinguish a baseline from a target.","a":["Indicator: a variable measuring whether expected results are achieved (quant or qual)","Baseline: indicator value before/at the start of the intervention","Target: the desired indicator value to be achieved by a date","Rule: indicator → baseline (date) → target (date)","Good indicators are SMART; proxy indicators used when data is unavailable"]},{"t":"unit4","mk":"10","src":"M&E bank · Indicators (L3)","q":"'Poorly formulated indicators are a leading cause of M&E system failure.' Discuss.","a":["Vague/unmeasurable indicators prevent tracking & comparison","Over-collection: too many indicators → cost, data burden, unused data ('fewer but diverse')","Proxy indicators weaken attribution (cannot certainly attribute result to project)","Lack of indicator definition discipline → inconsistent measurement across collectors","Indicators not tied to results levels → mis-judging success (input/output ≠ outcome)","Mitigation: SMART definition, named responsible person, source & frequency specified"]},{"t":"unit2","mk":"5","src":"M&E bank · Evaluation Types (L1)","q":"Describe the forms/types of evaluation across the project timeline.","a":["Forms: formative (during, to improve) vs summative (end, to judge)","By time: ex-ante (before), mid-term (during, not necessarily halfway), terminal (at completion), ex-post/impact (after life)","By content: partial (one parameter) vs comprehensive (multiple; all terminal evals are comprehensive)","Ex-post needs ≈3 yrs (fast) to 5+ yrs (community development) for impact to show"]},{"t":"unit2","mk":"10","src":"M&E bank · Evaluation Types (L2)","q":"Compare experimental, quasi-experimental and non-experimental designs and recommend one for a school-feeding programme.","a":["Experimental: random assignment to treatment/control → high internal validity, causal; but ethics + weak external validity","Quasi-experimental: equivalent comparison group, NO randomization → strong if groups comparable; doesn't control all extraneous vars","Pre-experimental/non-exp: no adequate control; exploratory, cheap; weakest causal claim","Ex-post-facto: uses existing data, IV not controlled, no control group","Recommendation: usually quasi-experimental (randomization often impossible/unethical for feeding) with a matched comparison school + baseline/endline","Justify by feasibility, ethics, validity needs, cost"]},{"t":"unit2","mk":"10","src":"M&E bank · Evaluation Types (L3)","q":"Attribution vs contribution: why does the distinction matter at outcome and impact levels?","a":["Attribution: change is caused BY the intervention alone — needs a counterfactual","Contribution: the intervention is one of several factors contributing to change","At outcome/impact many external factors operate → strict attribution often infeasible","Over-claiming attribution misleads decision-makers; contribution analysis is more honest","Method link: RCT/quasi-experimental chase attribution; realist/contribution analysis chase contribution","Handbook's proxy-indicator caveat already concedes the attribution problem"]},{"t":"unit3","mk":"6","src":"M&E bank · DAC & Standards (L1)","q":"List the six OECD-DAC criteria and the two principles for their use.","a":["Relevance — does it meet needs/priorities?","Coherence — consistency internally & with other interventions (post-2019 addition)","Effectiveness — achieves objectives?","Efficiency — outputs relative to inputs/resources & time","Impact — wider long-term effects","Sustainability — will benefits continue?","Principles: apply thoughtfully (context-sensitively), not mechanically; use to support not all at once rigidly"]},{"t":"unit3","mk":"5","src":"M&E bank · DAC & Standards (L1)","q":"Define coherence as a DAC criterion, including its internal and external dimensions.","a":["Coherence = consistency/compatibility of the intervention with others & with policies/values","Internal: synergy within the same intervention/organisation/sector","External: consistency with other actors' interventions and with humanitarian/human-rights & socio-cultural context","Added in the 2019 DAC revision (now six criteria)","Avoids duplication/contradiction; addresses fit with benefiting community's attributes"]},{"t":"unit3","mk":"8","src":"M&E bank · Participatory M&E (L1)","q":"Distinguish conventional from participatory M&E across who, what, how and why.","a":["WHO: external experts vs stakeholders/communities + outside facilitators","WHAT: predetermined indicators (inputs/outputs) vs stakeholder-identified indicators (process + outcomes)","HOW: questionnaire surveys by distanced 'neutral' evaluators vs simple qual/quant methods by stakeholders themselves","WHY: accountability to the funder vs empowering stakeholders to take corrective action","Principle: 'stakeholders evaluate, outsiders facilitate'; any tool can be participatory by use"]},{"t":"unit3","mk":"10","src":"M&E bank · Participatory M&E (L3)","q":"Critically examine the trade-offs of participatory M&E.","a":["Rigor vs ownership: stakeholder methods boost ownership but may reduce comparability/scientific rigor","Cost/time vs empowerment: participation is slower & costlier but builds capacity","Speed vs legitimacy: facilitated processes take time but increase trust & use of findings","Risk of elite capture / tokenism — questionnaires alone are NOT participatory","Mitigation: clear commitment, openness, facilitator skill; hybrid designs for donor + community needs"]},{"t":"unit7","mk":"10","src":"M&E bank · Data & Analysis (L3)","q":"Discuss the dimensions of data quality and one threat to each.","a":["Validity — measures what it claims (threat: poorly defined indicator)","Reliability — consistent across collectors/time (threat: inter-rater variability)","Timeliness — available when needed (threat: late reporting)","Completeness — no missing records (threat: non-response/attrition)","Integrity — protected from manipulation (threat: political/data tampering)","Kusek & Rist: data quality is the centre of any serious M&E effort"]},{"t":"unit7","mk":"6","src":"M&E bank · Data & Analysis (L2)","q":"Define mean, median and standard deviation. When does the median outperform the mean?","a":["Mean x̄ = (Σxᵢ)/n — best estimator but distorted by extreme values; can hide bimodality","Median = middle value when ordered — robust to outliers/skew","Standard deviation s = √(Σ(xᵢ−x̄)²/(n−1)) — average distance from the mean; distinguishes usual vs unusual values","Median outperforms the mean when data are skewed or contain outliers (e.g. incomes)","Normal curve: 68%/95%/99.7% within 1σ/2σ/3σ"]},{"t":"unit7","mk":"10","src":"M&E bank · Data & Analysis (L2)","q":"Explain the four levels of measurement and their statistical implications.","a":["Nominal: name only, no order (e.g. sex) → mode & %, NO mean ('no mean sex')","Ordinal: ranked but unequal/unknown intervals → median, percentile, non-parametric tests","Interval: equal spacing, NO true zero (e.g. temperature, year) → parametric stats; ratios meaningless (90° ≠ twice 45°)","Ratio: true zero (weight, time, distance) → mean, SD, Pearson r, full parametric stats","Choosing the wrong statistic for a level invalidates results"]},{"t":"unit7","mk":"10","src":"M&E bank · Tools (CPM) (L2)","q":"What is the critical path? State its uses, assumptions and limitations.","a":["Critical path = longest connected path = path with zero float/slack; EST = LST on it","Activities on it cannot be delayed without delaying the whole project","Uses: shows logic/sequence, minimum completion time, decision tool, monitoring/supervision, identifies critical activities","Assumptions: logic known, durations known, drawable, no external interference, resources available","Limitations: data scarce, lack of expertise, 'academic guesswork', resource scarcity, rounding of time","EFT = EST + duration; LST = LFT − duration"]},{"t":"unit6","mk":"10","src":"M&E bank · ToR & IR (L1)","q":"Describe the structure/contents of a ToR for an evaluation.","a":["Background & rationale (project history, why now)","Purpose & objectives; intended users","Scope & limits (time period, depth)","Evaluation questions & criteria (often DAC)","Approach/methodology expectations (with flexibility for the evaluator)","Governance & accountability arrangements; guiding principles/ethics","Professional qualifications (individual/team)","Deliverables & schedule/milestones; required meetings","Budget & payment terms"]},{"t":"unit6","mk":"10","src":"M&E bank · ToR & IR (L1)","q":"Discuss the components of an inception report.","a":["Replaces the ToR once approved → the 'Evaluation Work Plan'; 15–20 pp","Title/background; logframe/theory of change; evaluation framework (purpose, scope, baseline/counterfactual, precision/power, risks)","Evaluation questions & sub-questions; indicators (output/outcome/impact; proxy if needed)","Methods & techniques (quant: RCT, PSM, double-difference, RDD; qual: case study, FGD, PRA, KII)","Evaluation matrix; sample & sampling design (5–10 cases/variable); data tools (pilot-tested)","Method of data analysis; report layout; Gantt work schedule; sharing of responsibilities; reporting requirements","Importance: mutual understanding + step-by-step feasible work plan"]},{"t":"unit7","mk":"5","src":"M&E bank · Reporting (L1)","q":"Discuss the challenges of communicating M&E findings (causes of laxity).","a":["Security/sensitivity — findings could cost jobs or future business","Insufficient time — tight reporting schedules","Inadequate funding — budget exhausted before report-writing","Conflicting stakeholder demands — which format/emphasis?","Political inclusion/interference — players demand certain findings be withheld","Technical data — difficulty simplifying for lay audiences","Rule: higher up the chain → less detail"]},{"t":"unit4","mk":"5","src":"M&E bank · Performance Mgmt (L1)","q":"Define performance management and relate it to M&E in the work system.","a":["Performance management = continuous, strategic, integrated process of assessing & acting on progress toward predetermined goals","It is the larger domain; performance MEASUREMENT is a component","5 components: setting standards, objectives, confirmation of tasks, recognition of strength, achievement","Links to M&E: planning sets expectations; monitoring compares performance vs standards; rewarding & developing follow","Relies on consensus/feedback, not coercion"]},{"t":"unit5","mk":"10","src":"M&E bank · Emergencies (L2)","q":"What is distinctive about M&E of emergency projects, and which practices must be adapted?","a":["Emergency = crisis exceeding society's coping capacity; sudden vs slow onset","Affected people are a resource, not a liability — involve communities","Two-tier assessment: (1) confirm/refute it's an emergency to respond to; (2) sector-specific detail for initial design","Collect essential info only, quickly & accurately: existing-info review, rapid appraisals, surveys (nutrition most common), info systems","Adapt for speed, fluidity, access & ethics; monitor both programme and the changing situation","Evaluation: accountability to affected population & donors + lessons + build local capacity"]},{"t":"unit4","mk":"10","src":"M&E bank · M&E Systems (L3)","q":"Discuss the challenges in establishing an M&E system for a new project and how to overcome them.","a":["Weak demand / evaluation culture → build leadership buy-in, link to decisions","Resistance to being evaluated → participatory design, frame as learning not policing","Capacity gaps (skills, tools) → training, hire/contract expertise, simple tools","Resource constraints (funding, time) → budget M&E explicitly; '20–80' pragmatism","Diffuse responsibility → name a responsible person per indicator","Poor baselines/indicators → invest in baseline study; SMART indicator discipline","Sustaining the system (Step 10) is harder than building it — demand, incentives, capacity"]},{"t":"unit7","mk":"15","src":"M&E bank · Phase 4 Synthesis (L4)","q":"Trace the paradigm shift from the logframe/results agenda to complexity-aware, theory-based evaluation. What drove it, and what does the handbook's framing miss?","a":["1990s RBM/logframe (NPM) → 2000s RCT 'credibility revolution' → counter-movement (realist, contribution, developmental) → 2010s methods détente & complexity","Drivers: linearity/rigidity of logframes; attribution limits at outcome/impact; demand for learning not just proving; SDGs/data revolution","Handbook sits in the 1990s–2000s RBM paradigm (logframe, results chain, 'gold standard')","It misses: methods-appropriateness settlement (Stern 2012), complexity-aware MEL, adaptive management/CLA","It nods forward (lists coherence; cites Patton's utilization turn) but predates the decolonising critique"]},{"t":"unit7","mk":"15","src":"M&E bank · Phase 4 Synthesis (L4)","q":"The handbook calls the RCT the 'gold standard' (2.3) yet endorses pragmatism (2.2). Reconcile using the modern methods-appropriateness position.","a":["State the contradiction: 2.2 '20-80, simple beats none' vs 2.3 RCT as gold standard","Experimentalist camp (J-PAL): counterfactual needed for attribution","Pragmatist camp (Patton; Stern et al. 2012): match design to the question; many questions aren't RCT-able","Reconciliation: APPROPRIATENESS not hierarchy — choose by question, feasibility, ethics, validity needs & use","Different questions need different designs (descriptive/normative/cause-effect)"]},{"t":"unit7","mk":"15","src":"M&E bank · Phase 4 Synthesis (L4)","q":"'Donor-driven M&E produces accountability without learning.' Connect the conventional-vs-participatory split to the accountability-vs-learning debate and propose a reconciliation.","a":["Conventional M&E = upward accountability to funders (control, predetermined indicators, external experts)","Participatory M&E = learning & empowerment, downward accountability (stakeholders evaluate, outsiders facilitate)","The two axes: proving vs improving; upward vs downward","Risk: pure donor-driven M&E reports up but doesn't feed local decisions/learning","Reconciliation: hybrid — donor accountability layer (shared, audited indicators) + community learning layer (participatory tracking, reflection); specify where each governs"]},{"t":"unit7","mk":"15","src":"M&E bank · Phase 4 Synthesis (L4)","q":"Critique the handbook's World-Bank/Western framing (Unit 5) from a Made in Africa Evaluation perspective.","a":["Unit 5 leans on WB GAC (2007) & WDR-2004 short/long route — an imported governance paradigm","Universal-standards camp (OECD-DAC, UNEG): comparability & quality","Context/decolonising camp (AfrEA, Chilisa): culturally grounded, locally owned evaluation; ways of knowing","Made in Africa Evaluation: African-led methods, indigenous knowledge, context-sensitive criteria","Reconciliation: adopt global standards but localise their application; build national VOPE capacity (e.g. Uganda Evaluation Association)"]},{"t":"unit7","mk":"15","src":"M&E bank · Phase 4 Synthesis (L4)","q":"Position Uganda's public-sector M&E (OPM, NDP III, PDM) within the global results agenda. Where does it inherit the rigor-vs-use and attribution-vs-contribution tensions?","a":["OPM coordinates under the National Policy on Public Sector M&E (2013); GAPR is the flagship report","NDP III (2020/21–2024/25): programme-based results framework — RBM in practice","PDM (2021/22) with PDMIS; Emyooga; NAADS/OWC as cases","Rigor-vs-use: GAPR favours routine performance data (use) over rigorous impact designs (rigor)","Attribution-vs-contribution: claiming PDM/Emyooga impact on household incomes faces many confounders → contribution analysis fits","Links to SDG monitoring via UBOS"]},{"t":"unit1","mk":"20","src":"UMI Past Paper · 13/07/2019 · Q1","q":"Write short notes with relevant examples on: (a) Monitoring (b) Evaluation (c) M&E Standards (d) M&E System (e) M&E Plan (f) M&E Policy (g) M&E Framework (h) Indicators (i) Review (j) Research. (20 marks)","a":["~2 marks each: define + one example.","Monitoring: continuous, internal tracking of progress (\"doing it right?\"). Evaluation: periodic, objective judgement of merit/worth/value.","M&E Standards: agreed norms guiding quality/ethics of M&E (e.g., utility, feasibility, propriety, accuracy).","M&E System: the people, processes, tools and data flows that produce and use M&E information.","M&E Plan: operational document — what data, indicators, who, when, how, how used. M&E Framework: higher-level structure linking results to indicators & sources (results/logframe/M&E matrix).","M&E Policy: institutional rules/principles governing M&E (e.g., National M&E Policy). Indicators: measurable signs of change (SMART; input/output/outcome/impact).","Review: periodic reflective assessment of progress (e.g., mid-term review). Research: systematic inquiry generating new knowledge — broader than M&E but feeds it."]},{"t":"unit3","mk":"12","src":"UMI Past Paper · 13/07/2019 · Q2(a)","q":"Discuss the OECD/DAC criteria evaluators use, giving examples of two questions you would ask under each criterion for the Operation Wealth Creation project. (12 marks)","a":["Relevance: are the objectives consistent with beneficiaries' needs & national priorities? (Q: did farmers actually need the inputs? are objectives aligned with NDP?)","Effectiveness: were objectives/results achieved? (Q: did yields/incomes rise? were inputs delivered on time?)","Efficiency: were results achieved economically? (Q: cost per farmer reached? was there waste/leakage?)","Impact: what long-term difference? (Q: change in household poverty? unintended effects on markets?)","Sustainability: will benefits last after funding? (Q: can farmers sustain inputs? are local structures in place?)","(Coherence may be added: fit with other interventions.) Two questions per criterion = the marks."]},{"t":"unit3","mk":"08","src":"UMI Past Paper · 13/07/2019 · Q2(b)","q":"Discuss the four evaluation standards used to guide evaluations, giving two sub-standards for each. (8 marks)","a":["Utility — ensures evaluation serves users' information needs (sub: stakeholder identification; report clarity & timeliness).","Feasibility — realistic, prudent, cost-effective (sub: practical procedures; cost-effectiveness).","Propriety — legal, ethical, fair (sub: informed consent/confidentiality; conflict-of-interest disclosure).","Accuracy — technically adequate, valid findings (sub: valid/reliable data; justified conclusions).","(These are the Joint Committee/Programme Evaluation Standards.)"]},{"t":"unit4","mk":"10","src":"UMI Past Paper · EoM Test · Q2(a)","q":"Explain how you would establish a Results-Based M&E (RBM&E) system for a project of your choice. (10 marks)","a":["Conduct a readiness assessment (capacity, demand, incentives).","Agree outcomes to monitor and the results chain (inputs→activities→outputs→outcomes→impact).","Select key indicators for each result; set baselines and targets.","Design data collection (sources, methods, frequency, responsibility) and the M&E plan.","Build the system: roles, data flow, quality assurance, ICT/database.","Plan for using findings: reporting formats, review forums, feedback into decisions; sustain it (capacity, budget)."]},{"t":"unit5","mk":"10","src":"UMI Past Paper · EoM Test · Q2(b)","q":"What would be the challenges of implementing a participatory M&E system, and how would you overcome them? (10 marks)","a":["Challenges: power imbalances / elite capture; low community capacity/literacy; time-consuming; managing expectations; data quality/consistency; staff resistance to sharing control.","Overcome: build community capacity & simple tools; facilitate inclusively (give voice to marginalised); set clear roles & feedback loops; triangulate participatory with technical data; secure management buy-in; budget adequate time."]},{"t":"unit7","mk":"10","src":"UMI Past Paper · Q3(a)","q":"Data collection methods are varied, with no one method inherently better. What are the key considerations for justifying a data-collection method? (10 marks)","a":["Fit to the indicator/question (what data the indicator needs).","Validity & reliability of the method; data quality.","Cost, time and resources available; feasibility.","Respondents/source accessibility; ethics & consent.","Quantitative vs qualitative purpose (how-much vs why); triangulation needs.","Capacity/skills to apply it; cultural appropriateness; intended use of the findings."]},{"t":"unit7","mk":"10","src":"UMI Past Paper · Q3(b)","q":"Discuss the importance of communicating M&E findings to project stakeholders. (10 marks)","a":["Supports evidence-based decisions & timely corrective action.","Promotes accountability to funders, government and beneficiaries.","Drives learning and improvement; informs scale-up/replication.","Builds stakeholder trust, ownership and continued support.","Meets reporting obligations; supports resource mobilisation.","Effective communication = tailored to audience, clear, actionable, timely (briefs, dashboards, meetings)."]},{"t":"unit5","mk":"10","src":"UMI Past Paper · Q2(a)","q":"Discuss the linkage between Planning, Monitoring, Evaluation and Accountability. (10 marks)","a":["Planning sets objectives, results and indicators — the basis for what M&E tracks.","Monitoring checks ongoing implementation against the plan (are we on track?).","Evaluation judges whether planned results/outcomes were achieved and why.","Accountability uses M&E evidence to answer to stakeholders for results and resources.","Together they form a results cycle: plans → monitor → evaluate → learn/account → re-plan. Weakness in one weakens the chain."]},{"t":"unit5","mk":"10","src":"UMI Past Paper · Q2(b)","q":"Discuss the principles used to monitor public-sector projects and programmes based on the National M&E Policy. (10 marks)","a":["Results orientation; alignment to national plans (NDP).","Coordination & harmonisation across MDAs; avoid duplication.","Use of evidence for decision-making and learning.","Transparency and accountability; public access to results.","Participation & inclusiveness of stakeholders.","Quality, credibility and ethics of data; capacity development; sustainability/institutionalisation."]},{"t":"unit2","mk":"15","src":"UMI Past Paper · Q4","q":"Design an M&E Framework for a project of your choice. (15 marks)","a":["State the project, goal and objectives.","Build the results chain / logframe (inputs→activities→outputs→outcomes→impact).","For each result give: indicator, baseline, target, means of verification, frequency, responsible person.","Show assumptions/risks column.","Add data-flow, reporting and use arrangements; note budget for M&E.","Present as a matrix/table — structure earns the marks."]},{"t":"unit6","mk":"10","src":"UMI Past Paper · Q3(b)","q":"Discuss the components of an inception report. (10 marks)","a":["Background & understanding of the assignment/ToR.","Refined evaluation questions, scope and objectives.","Methodology & evaluation design (approach, sampling, data tools).","Evaluation matrix (questions↔criteria↔indicators↔sources).","Workplan, timeline and deliverables; team roles.","Risks/limitations and mitigation; logistics; reporting plan."]},{"t":"unit4","mk":"10","src":"UMI Past Paper · Q3(a)","q":"Discuss the steps of building an M&E system for organizations. (10 marks)","a":["Readiness assessment; secure leadership commitment.","Define results and select indicators; set baselines & targets.","Develop the M&E plan (data sources, methods, frequency, roles).","Establish data management (collection, storage, quality assurance, ICT).","Set reporting, review and feedback mechanisms.","Build capacity, budget and institutional arrangements; pilot, then sustain."]}];
+const EXAM_KEYS={};
+
+/* ============================ STATE ============================ */
+const KEY='pme_studio_v1';
+const DEF={mcq:{},mcqSeen:{},flash:{},flashNotes:{},exam:{},examNotes:{},lastMode:'dash',sessions:0,lastSeen:null};
+let S=load();
+function load(){try{const r=JSON.parse(localStorage.getItem(KEY));return r?Object.assign(JSON.parse(JSON.stringify(DEF)),r):JSON.parse(JSON.stringify(DEF));}catch(e){return JSON.parse(JSON.stringify(DEF));}}
+function save(){S.lastSeen=Date.now();localStorage.setItem(KEY,JSON.stringify(S));}
+// mark a fresh session
+(function(){const last=S.lastSeen||0;if(Date.now()-last>30*60*1000){S.sessions=(S.sessions||0)+1;}save();})();
+
+/* ============================ HELPERS ============================ */
+const $=s=>document.querySelector(s);
+const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e;};
+function topicMastery(){ // % of mcq+flash+exam marked done per topic
+ const out={};TOPICS.forEach(t=>{
+  const m=MCQ.filter(x=>x.t===t.id),f=FLASH.filter(x=>x.t===t.id),e=EXAM.filter(x=>x.t===t.id);
+  const tot=m.length+f.length+e.length;
+  let done=0;
+  m.forEach((x,i)=>{if(S.mcq[t.id+'_'+i]==='correct')done++;});
+  f.forEach((x,i)=>{if(S.flash[t.id+'_'+i]==='known')done++;});
+  e.forEach((x,i)=>{if(S.exam[t.id+'_'+i])done++;});
+  out[t.id]={done,tot,pct:tot?Math.round(done/tot*100):0};
+ });return out;
+}
+const totalItems=MCQ.length+FLASH.length+EXAM.length+2; // +2 pareto drills
+
+/* ============================ NAV ============================ */
+const MODES=['dash','notes','mcq','flash','exam','pareto'];
+let CHARTS={};
+document.querySelectorAll('#tabs .tab').forEach(b=>b.onclick=()=>switchMode(b.dataset.m));
+function switchMode(m){
+ MODES.forEach(x=>$('#'+x).classList.toggle('hidden',x!==m));
+ document.querySelectorAll('#tabs .tab').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
+ S.lastMode=m;save();
+ ({dash:renderDash,notes:renderNotes,mcq:renderMCQ,flash:renderFlash,exam:renderExam,pareto:renderPareto}[m])();
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+$('#resetBtn').onclick=()=>{if(confirm('Clear all saved progress (MCQ, flashcards, exam ticks)?')){S=JSON.parse(JSON.stringify(DEF));save();switchMode(S.lastMode||'dash');}};
+
+/* ============================ DASHBOARD ============================ */
+function renderDash(){
+ const host=$('#dash');host.innerHTML='';
+ const mast=topicMastery();
+ const mcqDone=Object.keys(S.mcq).filter(k=>S.mcq[k]==='correct').length;
+ const flashDone=Object.keys(S.flash).filter(k=>S.flash[k]==='known').length;
+ const examDone=Object.keys(S.exam).filter(k=>S.exam[k]).length;
+ const overall=Math.round((mcqDone+flashDone+examDone)/(MCQ.length+FLASH.length+EXAM.length)*100);
+
+ // stats
+ const c1=el('div','card');
+ c1.innerHTML=`<div class="kicker">Your progress · resumes automatically</div>
+ <div class="grid g3" style="margin-top:8px">
+   <div class="stat"><div class="n">${totalItems}</div><div class="l">practice items</div></div>
+   <div class="stat"><div class="n">${overall}%</div><div class="l">overall mastery</div></div>
+   <div class="stat"><div class="n">${mcqDone}/${MCQ.length}</div><div class="l">MCQs correct</div></div>
+   <div class="stat"><div class="n">${flashDone}/${FLASH.length}</div><div class="l">cards mastered</div></div>
+ </div>`;
+ host.appendChild(c1);
+
+ // recommended focus (adaptive)
+ const mm=mcqMastery();
+ let weak=TOPICS[0].id,wp=999;TOPICS.forEach(t=>{if(mm[t.id].pct<wp){wp=mm[t.id].pct;weak=t.id;}});
+ const allMastered=TOPICS.every(t=>mm[t.id].pct>=MASTERY);
+ const rc=el('div','card');
+ rc.style.borderLeft='4px solid var(--indigo)';
+ if(allMastered){
+   rc.innerHTML=`<div class="kicker">🎓 Recommended focus</div>
+     <p style="margin:.4em 0">Every area is at or above the ${MASTERY}% mastery mark. Switch to <b>mixed sets</b> to rehearse under exam-like conditions.</p>`;
+   const b=el('button','act btn-t','▶ Start a mixed mock set');b.onclick=()=>{FILTER_MCQ='all';startMCQSession();switchMode('mcq');};rc.appendChild(b);
+ }else{
+   rc.innerHTML=`<div class="kicker">🎯 Recommended focus</div>
+     <p style="margin:.4em 0">Your weakest area is <b>${TNAME[weak]}</b> (${mm[weak].pct}% on MCQs). Strict practice says: drill it to ${MASTERY}% before advancing.</p>`;
+   const b=el('button','act btn-i','▶ Drill '+TNAME[weak].split(' ')[0]+' now');b.onclick=()=>{FILTER_MCQ=weak;startMCQSession();switchMode('mcq');};rc.appendChild(b);
+ }
+ host.appendChild(rc);
+
+ // topic progress
+ const c2=el('div','card');
+ c2.appendChild(el('div','kicker','Mastery by exam area — click a row to study it'));
+ TOPICS.forEach(t=>{
+  const m=mast[t.id];
+  const r=el('div','topicrow');
+  r.style.cursor='pointer';
+  r.innerHTML=`<div class="ic">${t.icon}</div>
+    <div class="nm">${t.name} <span class="chip ${t.cls}">${t.pri}</span></div>
+    <div class="prog"><i style="width:${m.pct}%"></i></div>
+    <div class="pct">${m.pct}%</div>`;
+  r.onclick=()=>{FILTER_MCQ=t.id;startMCQSession();switchMode('mcq');};
+  c2.appendChild(r);
+ });
+ host.appendChild(c2);
+
+ // exam blueprint
+ const c3=el('div','card');
+ c3.innerHTML="<div class=\"kicker\">Exam blueprint</div><p style=\"margin:.4em 0 0\">3 hours · Section A (compulsory) + Section B (answer a choice). Past UMI papers (2019, EoM tests) recur on: short-notes definitions (monitoring/evaluation/M&E plan/framework/policy/standards/indicators), OECD-DAC criteria with example questions, building an (RB)M&E system, inception reports, designing an M&E framework, participatory M&E, data-collection justification, and communicating findings.</p><table><tr><th>Area</th><th>Recurring ask</th></tr><tr><td>Concepts</td><td>Define & contrast M&E terms with examples</td></tr><tr><td>Design tools</td><td>Problem/objective tree; logframe; ToC; design an M&E framework</td></tr><tr><td>Indicators</td><td>SMART indicators; baselines, targets, MoV</td></tr><tr><td>Evaluation</td><td>Types; OECD-DAC criteria; the four evaluation standards</td></tr><tr><td>Systems & reporting</td><td>Build RBM&E system; ToR/inception; data methods; communicating findings</td></tr></table><p class=\"note\">The Exam tab now includes the real 2019 papers & EoM tests — practise these first.</p>";
+ host.appendChild(c3);
+
+ // quick start
+ const c4=el('div','card');
+ c4.appendChild(el('div','kicker','Quick start'));
+ const row=el('div','row');row.style.marginTop='8px';
+ [['⚡ MCQ Rapid-Fire','btn-i','mcq'],['🃏 Flashcards','btn-t','flash'],['📝 Exam Mode','btn-g','exam'],['📊 M&E Drill','btn-g','pareto']]
+  .forEach(([l,cl,m])=>{const b=el('button','act '+cl,l);b.onclick=()=>switchMode(m);row.appendChild(b);});
+ c4.appendChild(row);
+ host.appendChild(c4);
+}
+
+/* ============================ STUDY NOTES ============================ */
+let FILTER_NOTES='unit1';
+function renderNotes(){
+ const host=$('#notes');host.innerHTML='';
+ const intro=el('div','card');
+ intro.innerHTML='<div class="kicker">📖 Study Notes · understand first, then test recall</div><p class="note">Read a topic to build understanding, then test yourself while it is fresh. Pick a topic:</p>';
+ const fr=el('div','row');fr.style.marginTop='6px';
+ TOPICS.forEach(t=>{const b=el('button','filterbtn'+(FILTER_NOTES===t.id?' on':''),t.icon+' '+t.name.split(' ')[0]);b.onclick=()=>{FILTER_NOTES=t.id;renderNotes();window.scrollTo({top:0,behavior:'smooth'});};fr.appendChild(b);});
+ intro.appendChild(fr);host.appendChild(intro);
+
+ const ti=TOPICS.find(t=>t.id===FILTER_NOTES);
+ const th=el('div','card');th.innerHTML='<h2 style="margin:0;font-size:19px">'+ti.icon+' '+ti.name+' <span class="chip '+ti.cls+'">'+ti.pri+'</span></h2>';
+ host.appendChild(th);
+
+ (NOTES[FILTER_NOTES]||[]).forEach(s=>{const c=el('div','card');c.innerHTML='<div class="kicker">'+s.h+'</div>'+s.html;host.appendChild(c);});
+
+ const cta=el('div','card');cta.style.borderLeft='4px solid var(--teal)';
+ cta.innerHTML='<div class="kicker">✅ Now lock it in — test your recall</div><p class="note">You have reviewed '+ti.name+'. Practise it now while it is fresh.</p>';
+ const row=el('div','row');row.style.marginTop='2px';
+ const b1=el('button','act btn-i','⚡ MCQ set on this topic');b1.onclick=()=>{FILTER_MCQ=FILTER_NOTES;startMCQSession();switchMode('mcq');};
+ const b2=el('button','act btn-t','🃏 Flashcards');b2.onclick=()=>{FILTER_FLASH=FILTER_NOTES;FLASH_IDX=0;switchMode('flash');};
+ const b3=el('button','act btn-ghost','📝 Written exam question');b3.onclick=()=>{FILTER_EXAM=FILTER_NOTES;switchMode('exam');};
+ row.appendChild(b1);row.appendChild(b2);row.appendChild(b3);
+ cta.appendChild(row);host.appendChild(cta);
+}
+
+/* ============================ MCQ — ADAPTIVE MASTERY LOOP ============================ */
+const MASTERY=80;        // pass mark (%) — strict mastery threshold
+const SET_SIZE=10;       // questions per set
+let FILTER_MCQ='all';
+let MQ=null;             // active session: {filter,label,order,pos,results,done,remediation}
+const mkey=o=>o.q.t+'_'+o.i;
+function shuf(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function mcqFilterPool(){return MCQ.map((q,i)=>({q,i})).filter(o=>FILTER_MCQ==='all'||o.q.t===FILTER_MCQ);}
+function mcqMastery(){const o={};TOPICS.forEach(t=>{const it=MCQ.map((q,i)=>({q,i})).filter(x=>x.q.t===t.id);
+  const c=it.filter(x=>S.mcq[mkey(x)]==='correct').length;o[t.id]={c,tot:it.length,pct:it.length?Math.round(c/it.length*100):0};});return o;}
+function suggestNextTopic(cur){const m=mcqMastery();
+  for(const t of TOPICS){if(t.id===cur)continue;if(m[t.id].pct<MASTERY)return t.id;}
+  for(const t of TOPICS){if(m[t.id].pct<MASTERY)return t.id;}
+  return null;}
+function weakestTopic(){const m=mcqMastery();let best=null;TOPICS.forEach(t=>{if(!best||m[t.id].pct<m[best].pct)best=t.id;});return best;}
+
+function startMCQSession(opts){
+ opts=opts||{};
+ let order;
+ if(opts.items){order=opts.items.slice();}
+ else{
+   const full=mcqFilterPool();
+   // serve UNSEEN questions first so every set is fresh; recycle only when the whole topic is covered
+   let unseen=full.filter(o=>!S.mcqSeen[mkey(o)]);
+   if(unseen.length===0){ full.forEach(o=>{delete S.mcqSeen[mkey(o)];}); unseen=full.slice(); } // new cycle through the topic
+   const seenWrong=shuf(full.filter(o=>S.mcqSeen[mkey(o)]&&S.mcq[mkey(o)]!=='correct'));
+   const pool=shuf(unseen).concat(seenWrong); // fresh questions first, then ones still not mastered
+   order=pool.slice(0,Math.min(SET_SIZE,full.length));
+   order.forEach(o=>{S.mcqSeen[mkey(o)]=true;}); // mark as served this cycle
+   save();
+ }
+ MQ={filter:FILTER_MCQ,label:opts.label||(FILTER_MCQ==='all'?'All areas (mixed)':TNAME[FILTER_MCQ]),
+     order:order,pos:0,results:{},done:false,remediation:!!opts.items};
+ renderMCQ();
+}
+
+function renderMCQ(){
+ const host=$('#mcq');host.innerHTML='';
+ // ---- filter bar ----
+ const fc=el('div','card');
+ fc.appendChild(el('div','kicker','⚡ MCQ Rapid-Fire · sets of '+SET_SIZE+' · pass mark '+MASTERY+'%'));
+ const fr=el('div','row');fr.style.marginTop='8px';
+ const mk=(id,label)=>{const b=el('button','filterbtn'+(FILTER_MCQ===id&&(!MQ||!MQ.remediation)?' on':''),label);
+   b.onclick=()=>{FILTER_MCQ=id;startMCQSession();};fr.appendChild(b);};
+ mk('all','All ('+MCQ.length+')');
+ TOPICS.forEach(t=>mk(t.id,t.icon+' '+t.name.split(' ')[0]+' ('+MCQ.filter(x=>x.t===t.id).length+')'));
+ fc.appendChild(fr);
+ // pool-depth indicator so you can see each set draws fresh questions
+ const fpool=mcqFilterPool();const seenCount=fpool.filter(o=>S.mcqSeen[mkey(o)]).length;
+ fc.appendChild(el('p','note','This selection has <b>'+fpool.length+' questions</b>. You have seen <b>'+seenCount+'/'+fpool.length+'</b> this cycle — each new set serves fresh questions until all are covered, then recycles.'));
+ host.appendChild(fc);
+
+ if(!MQ||(MQ.filter!==FILTER_MCQ&&!MQ.remediation)){startMCQSession();return;}
+ if(MQ.done){renderMCQResults(host);return;}
+
+ const cur=MQ.order[MQ.pos],key=mkey(cur),n=MQ.order.length;
+ const answeredCount=Object.keys(MQ.results).length;
+ const qc=el('div','card');
+ qc.innerHTML=`<div class="row spread">
+   <span class="pill">${MQ.remediation?'🎯 Retry set':MQ.label}</span>
+   <span class="pill">Q ${MQ.pos+1} / ${n}${S.mcq[key]==='correct'?' · ✅ seen-correct':''}</span></div>
+   <div class="prog" style="width:100%;margin:10px 0"><i style="width:${Math.round(answeredCount/n*100)}%"></i></div>
+   <div class="q">${cur.q.q}</div>`;
+ const optWrap=el('div');
+ let answered=(MQ.results[MQ.pos]!==undefined);
+ cur.q.o.forEach((opt,oi)=>{
+  const b=el('button','opt',opt);
+  b.onclick=()=>{
+   if(answered)return;answered=true;
+   const correct=oi===cur.q.a;
+   Array.from(optWrap.children).forEach((c,ci)=>{c.classList.add(ci===cur.q.a?'correct':(ci===oi?'wrong':'dim'));});
+   S.mcq[key]=correct?'correct':'wrong';MQ.results[MQ.pos]=correct;save();
+   qc.appendChild(el('div','explain','<b>'+(correct?'Correct. ':'Not quite. ')+'</b>'+cur.q.e));
+   nextBtn.classList.remove('hidden');skip.classList.add('hidden');
+  };
+  optWrap.appendChild(b);
+ });
+ qc.appendChild(optWrap);
+ const nav=el('div','row spread');nav.style.marginTop='6px';
+ const skip=el('button','act btn-ghost','Skip →');skip.onclick=()=>{advanceMCQ();};
+ const lastQ=(MQ.pos===n-1);
+ const nextBtn=el('button','act btn-i hidden',lastQ?'See results →':'Next →');nextBtn.onclick=()=>{advanceMCQ();};
+ nav.appendChild(skip);nav.appendChild(nextBtn);
+ qc.appendChild(nav);
+ host.appendChild(qc);
+
+ // finish-early
+ if(answeredCount>0&&!lastQ){
+   const fe=el('div','center');fe.style.marginTop='4px';
+   const b=el('button','filterbtn','Finish set early & see results');b.onclick=()=>{MQ.done=true;renderMCQ();};
+   fe.appendChild(b);host.appendChild(fe);
+ }
+}
+function advanceMCQ(){if(MQ.pos<MQ.order.length-1){MQ.pos++;renderMCQ();}else{MQ.done=true;renderMCQ();}}
+
+function renderMCQResults(host){
+ const n=MQ.order.length;
+ const correct=MQ.order.filter((o,i)=>MQ.results[i]===true).length;
+ const answered=Object.keys(MQ.results).length;
+ const pct=answered?Math.round(correct/answered*100):0;
+ const pass=pct>=MASTERY;
+ const incorrect=MQ.order.filter((o,i)=>MQ.results[i]===false);
+ // band
+ let band,bcol,bmsg;
+ if(pass){band='✅ Mastery achieved';bcol='var(--green)';bmsg='You cleared the '+MASTERY+'% pass mark. Consolidate, then advance.';}
+ else if(pct>=50){band='🟠 Developing — targeted review';bcol='var(--amber)';bmsg='Above half but below the '+MASTERY+'% mastery mark. Re-drill the ones you missed before moving on.';}
+ else{band='🔴 Re-study required';bcol='var(--red)';bmsg='Below 50%. Revisit the notes/flashcards for the weak areas, then retry — do not advance yet.';}
+
+ // header
+ const rc=el('div','card');
+ rc.innerHTML=`<div class="kicker">Set complete · ${MQ.remediation?'Retry set':MQ.label}</div>
+  <div class="row" style="align-items:center;gap:18px;margin-top:8px;flex-wrap:wrap">
+    <div class="big" style="color:${bcol}">${pct}%</div>
+    <div><div style="font-weight:800;color:${bcol};font-size:16px">${band}</div>
+    <div class="muted" style="font-size:13px">${correct} of ${answered} correct · ${bmsg}</div></div>
+  </div>`;
+ host.appendChild(rc);
+
+ // weak-area breakdown by topic (for this set)
+ const byT={};MQ.order.forEach((o,i)=>{const t=o.q.t;byT[t]=byT[t]||{c:0,n:0};byT[t].n++;if(MQ.results[i]===true)byT[t].c++;});
+ const wc=el('div','card');
+ wc.appendChild(el('div','kicker','Progress updated · breakdown by area'));
+ Object.keys(byT).forEach(t=>{const d=byT[t],p=Math.round(d.c/d.n*100);
+   const r=el('div','topicrow');
+   r.innerHTML=`<div class="ic">${TOPICS.find(x=>x.id===t).icon}</div>
+     <div class="nm">${TNAME[t]}</div>
+     <div class="prog"><i style="width:${p}%;background:${p>=MASTERY?'var(--green)':(p>=50?'var(--amber)':'var(--red)')}"></i></div>
+     <div class="pct">${d.c}/${d.n}</div>`;
+   wc.appendChild(r);});
+ host.appendChild(wc);
+
+ // missed questions list
+ if(incorrect.length){
+   const mc=el('div','card');
+   mc.appendChild(el('div','kicker','🎯 Areas to improve · '+incorrect.length+' to revisit'));
+   incorrect.forEach(o=>{const d=el('div','exam-item');d.style.padding='10px 12px';
+     d.innerHTML=`<div style="font-weight:600;font-size:13.5px">${o.q.q}</div>
+       <div class="explain" style="margin-top:6px"><b>Answer:</b> ${o.q.o[o.q.a]}. ${o.q.e}</div>`;
+     mc.appendChild(d);});
+   host.appendChild(mc);
+ }
+
+ // ---- recommendation / next-action engine ----
+ const ac=el('div','card');
+ ac.appendChild(el('div','kicker','Recommended next step'));
+ const arow=el('div','row');arow.style.marginTop='8px';
+ if(pass){
+   const nextT=suggestNextTopic(MQ.remediation?MQ.filter:FILTER_MCQ);
+   if(nextT){
+     const b=el('button','act btn-i','▶ Advance to: '+TNAME[nextT].split(' ')[0]+' '+(TOPICS.find(x=>x.id===nextT).icon));
+     b.onclick=()=>{FILTER_MCQ=nextT;startMCQSession();};arow.appendChild(b);
+     ac.appendChild(el('p','note','You’ve mastered this set. Strict practice: move to the next area that is below '+MASTERY+'% — <b>'+TNAME[nextT]+'</b>.'));
+   }else{
+     const b=el('button','act btn-t','🎉 Sit a mixed mock (All areas)');b.onclick=()=>{FILTER_MCQ='all';startMCQSession();};arow.appendChild(b);
+     ac.appendChild(el('p','note','Every area is at or above '+MASTERY+'%. Switch to full mixed sets to simulate exam conditions.'));
+   }
+   const rep=el('button','act btn-ghost','▶ Next set (fresh questions, same topic)');rep.onclick=()=>{FILTER_MCQ=MQ.remediation?MQ.filter:FILTER_MCQ;startMCQSession();};arow.appendChild(rep);
+ }else{
+   if(incorrect.length){const b=el('button','act btn-i','🎯 Retry the '+incorrect.length+' you missed');
+     b.onclick=()=>{startMCQSession({items:incorrect,label:'Retry: missed questions'});};arow.appendChild(b);}
+   const rep=el('button','act btn-g','▶ Next set (fresh questions, same topic)');rep.onclick=()=>{FILTER_MCQ=MQ.remediation?MQ.filter:FILTER_MCQ;startMCQSession();};arow.appendChild(rep);
+   let wt=weakestTopic(),wp=2;Object.keys(byT).forEach(t=>{const p=byT[t].c/byT[t].n;if(p<wp){wp=p;wt=t;}});
+   const st=el('button','act btn-ghost','📖 Study '+TNAME[wt].split(' ')[0]+' flashcards');
+   st.onclick=()=>{FILTER_FLASH=wt;FLASH_IDX=0;switchMode('flash');};arow.appendChild(st);
+   ac.appendChild(el('p','note','Strict practice: do <b>not</b> advance until this set is ≥'+MASTERY+'%. Retry the missed items or restudy the weakest area first.'));
+ }
+ ac.appendChild(arow);
+ const back=el('div','row');back.style.marginTop='10px';
+ const db=el('button','filterbtn','← Dashboard');db.onclick=()=>switchMode('dash');back.appendChild(db);
+ ac.appendChild(back);
+ ac.appendChild(el('p','note','✔ Progress saved automatically — you can close and resume any time.'));
+ host.appendChild(ac);
+}
+
+/* ============================ FLASHCARDS ============================ */
+let FILTER_FLASH='all',FLASH_IDX=0;
+function flashPool(){return FLASH.map((c,i)=>({c,i})).filter(o=>FILTER_FLASH==='all'||o.c.t===FILTER_FLASH);}
+const FLASH_STOP=new Set('the a an and or of to in for on with that this it is are be as by from at into not your you their they which what when how can use used using uses also more most than then them these those each other within over under against between both per via but its his her our we do does done having have has had will would should could may might must onto upon about above below after before during while because so such only just very much many few all any some no nor own same another also'.split(' '));
+function assessFlash(input,back){
+ const norm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9% ]+/g,' ').split(/\s+/).filter(Boolean);
+ const keyW=[...new Set(norm(back).filter(w=>w.length>4&&!FLASH_STOP.has(w)))];
+ const inW=norm(input);
+ const hit=keyW.filter(w=>inW.some(iw=>iw===w||iw.startsWith(w.slice(0,5))||w.startsWith(iw.slice(0,5))));
+ return {pct:keyW.length?Math.round(hit.length/keyW.length*100):0,hit:hit.length,total:keyW.length};
+}
+function renderFlash(){
+ const host=$('#flash');host.innerHTML='';
+ const fc=el('div','card');
+ fc.appendChild(el('div','kicker','🃏 Flashcards · active recall — write, then reveal'));
+ fc.appendChild(el('p','note','Read the prompt, <b>type what you remember</b>, then press Check &amp; reveal. Writing your recall before seeing the answer is what builds retention — it is not just a flip card.'));
+ const fr=el('div','row');fr.style.marginTop='6px';
+ const mk=(id,label)=>{const b=el('button','filterbtn'+(FILTER_FLASH===id?' on':''),label);b.onclick=()=>{FILTER_FLASH=id;FLASH_IDX=0;renderFlash();};fr.appendChild(b);};
+ mk('all','All ('+FLASH.length+')');
+ TOPICS.forEach(t=>mk(t.id,t.icon+' '+t.name.split(' ')[0]+' ('+FLASH.filter(x=>x.t===t.id).length+')'));
+ fc.appendChild(fr);host.appendChild(fc);
+
+ const pool=flashPool();
+ if(FLASH_IDX>=pool.length)FLASH_IDX=0;
+ const cur=pool[FLASH_IDX];if(!cur){host.appendChild(el('div','card','No cards.'));return;}
+ const key=cur.c.t+'_'+cur.i,known=S.flash[key]==='known';
+ let revealed=false;
+
+ const fcard=el('div','flash');
+ fcard.innerHTML=`<div class="flash-inner">
+   <div class="face front"><div class="lbl">${TNAME[cur.c.t]} · prompt</div><div class="term">${cur.c.f}</div><div class="note" style="margin-top:12px">Recall the answer, then check below</div></div>
+   <div class="face back"><div class="lbl">Answer</div><div class="body">${cur.c.b}</div></div>
+ </div>`;
+ fcard.onclick=()=>{if(revealed)fcard.classList.toggle('flip');};
+ host.appendChild(fcard);
+
+ // recall input
+ const ic=el('div','card');
+ ic.appendChild(el('div','kicker','✍️ Your recall'));
+ const ta=document.createElement('textarea');
+ ta.value=S.flashNotes[key]||'';
+ ta.placeholder='Type what you remember about this term…';
+ ta.style.cssText='width:100%;min-height:90px;border:1px solid var(--line);border-radius:10px;padding:11px 12px;font:14px/1.5 inherit;color:var(--ink);background:#fff;resize:vertical';
+ ta.oninput=()=>{S.flashNotes[key]=ta.value;save();};
+ ic.appendChild(ta);
+ const result=el('div');result.style.marginTop='8px';
+ const brow=el('div','row');brow.style.marginTop='8px';
+ const checkB=el('button','act btn-i','✅ Check &amp; reveal answer');
+ const hintB=el('button','act btn-ghost','💡 Hint');
+ brow.appendChild(checkB);brow.appendChild(hintB);
+ ic.appendChild(brow);ic.appendChild(result);host.appendChild(ic);
+
+ hintB.onclick=()=>{result.innerHTML='';const p=el('div','explain');p.innerHTML='💡 <b>Hint (start of the answer):</b> '+cur.c.b.split(/\s+/).slice(0,7).join(' ')+'…';result.appendChild(p);};
+ checkB.onclick=()=>{
+   const txt=(ta.value||'').trim();
+   if(txt.length<8){result.innerHTML='';const w=el('div','explain');w.style.borderLeftColor='var(--amber)';w.innerHTML='✍️ <b>Have a go first.</b> Write what you recall — even a phrase — then check.';result.appendChild(w);return;}
+   const a=assessFlash(txt,cur.c.b);
+   fcard.classList.add('flip');revealed=true;
+   let band,bc;
+   if(a.pct>=60){band='✅ Strong recall';bc='var(--green)';}
+   else if(a.pct>=30){band='🟠 Partial recall';bc='var(--amber)';}
+   else{band='🔴 Keep practising';bc='var(--red)';}
+   result.innerHTML='';
+   const card=el('div','ans');card.style.borderColor=bc;
+   card.innerHTML='<h4 style="color:'+bc+'">'+band+' · you recalled about '+a.pct+'% of the key terms ('+a.hit+'/'+a.total+')</h4><div class="note">The answer is now shown on the card above — compare it with what you wrote, then grade yourself.</div>';
+   result.appendChild(card);
+   gradeRow.classList.remove('hidden');
+ };
+
+ const nav=el('div','card');
+ nav.innerHTML=`<div class="row spread"><span class="pill">${FLASH_IDX+1} / ${pool.length}</span><span class="pill">${known?'✅ mastered':'in review'}</span></div>`;
+ const gradeRow=el('div','row hidden');gradeRow.style.marginTop='10px';
+ gradeRow.appendChild(el('span','note','Grade your recall:'));
+ const got=el('button','act btn-t','✓ Got it');got.onclick=()=>{S.flash[key]='known';save();FLASH_IDX=(FLASH_IDX+1)%pool.length;renderFlash();window.scrollTo({top:0,behavior:'smooth'});};
+ const review=el('button','act btn-g','↻ Need review');review.onclick=()=>{S.flash[key]='review';save();FLASH_IDX=(FLASH_IDX+1)%pool.length;renderFlash();window.scrollTo({top:0,behavior:'smooth'});};
+ gradeRow.appendChild(got);gradeRow.appendChild(review);
+ const navRow=el('div','row');navRow.style.marginTop='8px';
+ const prev=el('button','act btn-ghost','← Prev');prev.onclick=()=>{FLASH_IDX=(FLASH_IDX-1+pool.length)%pool.length;renderFlash();};
+ const next=el('button','act btn-ghost','Skip / Next →');next.onclick=()=>{FLASH_IDX=(FLASH_IDX+1)%pool.length;renderFlash();};
+ navRow.appendChild(prev);navRow.appendChild(next);
+ nav.appendChild(gradeRow);nav.appendChild(navRow);
+ host.appendChild(nav);
+}
+
+/* ============================ EXAM MODE ============================ */
+let FILTER_EXAM='all';
+function assessExam(answer,keys){
+ const low=' '+String(answer||'').toLowerCase()+' ';
+ function hitTerm(t){t=t.toLowerCase().trim();if(!t)return false;const esc=t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');return new RegExp('(^|[^a-z])'+esc,'i').test(low);}
+ const res=keys.map(k=>({label:k[0],hit:k[1].split('|').some(hitTerm)}));
+ const cov=res.filter(r=>r.hit).length;
+ return {res,cov,total:keys.length,pct:keys.length?Math.round(cov/keys.length*100):0};
+}
+function examYear(src){const y=(String(src).match(/\b(?:19|20)\d{2}\b/g)||[]).map(Number);return y.length?Math.max(...y):0;}
+function renderExam(){
+ const host=$('#exam');host.innerHTML='';
+ const fc=el('div','card');
+ fc.innerHTML='<div class="kicker">📝 Exam Mode · write, get marked against the notes</div>'+
+   '<p class="note"><b>How this works:</b> open a question, <b>recall and type your answer</b> (auto-saves), then press <b>Assess</b> — the studio marks it against the study-note key points and shows what you covered and missed. Stuck? Use <b>Hint</b> for a pointer. The full model answer unlocks after you’ve attempted it. Questions are <b>sorted newest first</b>, so the latest tests (e.g., the End-of-Module Test, 2026) appear at the top.</p>';
+ const fr=el('div','row');fr.style.marginTop='6px';
+ const mk=(id,label)=>{const b=el('button','filterbtn'+(FILTER_EXAM===id?' on':''),label);b.onclick=()=>{FILTER_EXAM=id;renderExam();};fr.appendChild(b);};
+ mk('all','All ('+EXAM.length+')');
+ TOPICS.forEach(t=>mk(t.id,t.icon+' '+t.name.split(' ')[0]+' ('+EXAM.filter(x=>x.t===t.id).length+')'));
+ fc.appendChild(fr);host.appendChild(fc);
+
+ const list=el('div','card');
+ [...EXAM].sort((a,b)=>examYear(b.src)-examYear(a.src)).forEach((q,gi)=>{
+  if(FILTER_EXAM!=='all'&&q.t!==FILTER_EXAM)return;
+  const key=q.t+'_'+EXAM.filter((x,xi)=>x.t===q.t).findIndex(x=>x===q); // stable per topic index
+  const idxInTopic=EXAM.filter(x=>x.t===q.t).indexOf(q);
+  const k=q.t+'_'+idxInTopic;
+  const done=!!S.exam[k];
+  const item=el('div','exam-item');
+  const head=el('div','exam-head');
+  head.innerHTML=`<span class="mk">${q.mk} mk</span><div style="flex:1"><div style="font-weight:600">${q.q}</div><div class="note" style="margin-top:3px">${q.src} · ${TNAME[q.t]} <span class="live-badge">${done?'· <span class="tagok">✓ mastered</span>':''}</span></div></div><span style="font-size:18px">▾</span>`;
+  const body=el('div','exam-body');
+
+  // --- your answer (editable, auto-saved) ---
+  const keys=EXAM_KEYS[k]||[];
+  const lbl=el('div','note');lbl.style.margin='10px 0 2px';
+  lbl.innerHTML='🧠 <b>Recall first.</b> The examiner is looking for about <b>'+(keys.length||'several')+' key points</b> ('+q.mk+' marks). Write your answer, then press <b>Assess</b>.';
+  const ta=document.createElement('textarea');
+  ta.value=S.examNotes[k]||'';
+  ta.placeholder='Type your answer here… (bullet points are fine). Auto-saves as you write.';
+  ta.style.cssText='width:100%;min-height:120px;border:1px solid var(--line);border-radius:10px;padding:11px 12px;font:14px/1.5 inherit;color:var(--ink);background:#fff;resize:vertical';
+  ta.oninput=()=>{S.examNotes[k]=ta.value;save();wc.textContent=ta.value.trim()?ta.value.trim().split(/\s+/).length+' words saved':'';};
+  ta.onclick=e=>e.stopPropagation();
+  const wc=el('div','note');wc.style.margin='3px 0 8px';
+  wc.textContent=ta.value.trim()?ta.value.trim().split(/\s+/).length+' words saved':'';
+
+  const ans=el('div','ans');
+  ans.innerHTML='<h4>MODEL-ANSWER FRAMEWORK — compare against your answer above</h4><ul style="margin:.2em 0 .4em;padding-left:18px">'+q.a.map(p=>'<li style="margin-bottom:5px">'+p+'</li>').join('')+'</ul>';
+  ans.classList.add('hidden');
+
+  const result=el('div');result.style.margin='6px 0';
+  const hintBox=el('div');
+
+  const brow=el('div','row');brow.style.margin='6px 0';
+  const assessB=el('button','act btn-i','✅ Assess my answer');
+  const hintB=el('button','act btn-ghost','💡 Hint');
+  const revealB=el('button','act btn-g hidden','Reveal full model answer');
+  brow.appendChild(assessB);brow.appendChild(hintB);brow.appendChild(revealB);
+
+  let hintN=0;
+  hintB.onclick=(ev)=>{ev.stopPropagation();
+    if(!keys.length){revealB.classList.remove('hidden');return;}
+    if(hintN<keys.length){const p=el('div','explain');p.style.margin='4px 0';p.innerHTML='💡 <b>Pointer '+(hintN+1)+' of '+keys.length+':</b> '+keys[hintN][0];hintBox.appendChild(p);hintN++;}
+    if(hintN>=2)revealB.classList.remove('hidden');
+    if(hintN>=keys.length)hintB.classList.add('hidden');
+  };
+  assessB.onclick=(ev)=>{ev.stopPropagation();
+    const txt=(ta.value||'').trim();result.innerHTML='';
+    if(txt.length<15){const w=el('div','explain');w.style.borderLeftColor='var(--amber)';
+      w.innerHTML='✍️ <b>Have a go first.</b> Write your attempt — recall as much as you can — then assess. Use 💡 Hint if you need a nudge.';
+      result.appendChild(w);return;}
+    if(!keys.length){revealB.classList.remove('hidden');return;}
+    const a=assessExam(txt,keys);
+    let band,bc;
+    if(a.pct>=70){band='✅ Strong';bc='var(--green)';}
+    else if(a.pct>=40){band='🟠 Partial — keep building';bc='var(--amber)';}
+    else{band='🔴 Thin — revisit the notes';bc='var(--red)';}
+    S.exam[k]=a.pct>=70;save();
+    const card=el('div','ans');card.style.borderColor=bc;
+    let hl='<h4 style="color:'+bc+'">'+band+' · '+a.pct+'% of key points ('+a.cov+'/'+a.total+')</h4>';
+    hl+='<div style="font-size:13px;font-weight:600;margin-bottom:4px">Marked against the study-note key points:</div><ul style="margin:.2em 0;padding-left:18px">';
+    a.res.forEach(r=>{hl+='<li style="margin-bottom:3px">'+(r.hit?'<span class="tagok">✓</span> ':'<span class="tagno">✗</span> ')+r.label+'</li>';});
+    hl+='</ul><div class="note">✗ = not detected in your answer. Add those points and re-assess, or reveal the full model answer to compare wording.</div>';
+    card.innerHTML=hl;result.appendChild(card);
+    revealB.classList.remove('hidden');
+    // update mastery badge in header without losing this view
+    const badge=head.querySelector('.live-badge');
+    if(badge)badge.innerHTML=a.pct>=70?'· <span class="tagok">✓ mastered</span>':'· <span class="muted">'+a.pct+'%</span>';
+  };
+  revealB.onclick=(ev)=>{ev.stopPropagation();const hid=ans.classList.toggle('hidden');revealB.textContent=hid?'Reveal full model answer':'Hide model answer';};
+
+  body.appendChild(lbl);body.appendChild(ta);body.appendChild(wc);
+  body.appendChild(brow);body.appendChild(hintBox);body.appendChild(result);body.appendChild(ans);
+  head.onclick=()=>{body.classList.toggle('open');};
+  item.appendChild(head);item.appendChild(body);
+  list.appendChild(item);
+ });
+ host.appendChild(list);
+}
+
+/* ============================ M&E DRILLS ============================ */
+const CHAIN=[
+ {n:'Funds, staff, vehicles, training materials',c:'IN'},
+ {n:'Number of health workers trained',c:'OUT'},
+ {n:'Number of workshops conducted',c:'OUT'},
+ {n:'% of mothers now attending antenatal care',c:'OC'},
+ {n:'Improved staff knowledge applied in clinics',c:'OC'},
+ {n:'Reduced infant mortality in the district',c:'IM'}
+];
+const CLAB={IN:'Input',OUT:'Output',OC:'Outcome',IM:'Impact'};
+const DAC=[
+ {n:'Are the objectives consistent with beneficiaries\' needs?',c:'REL'},
+ {n:'Did the project achieve its intended results?',c:'EFV'},
+ {n:'Were results delivered economically (cost/time)?',c:'EFC'},
+ {n:'What real long-term difference did it make?',c:'IMP'},
+ {n:'Will the benefits last after funding ends?',c:'SUS'}
+];
+const DLAB={REL:'Relevance',EFV:'Effectiveness',EFC:'Efficiency',IMP:'Impact',SUS:'Sustainability'};
+let CH_ANS={},CH_CHK=false,DA_ANS={},DA_CHK=false;
+function box(host,kicker,explain,items,labels,ans,chk,setans,setchk){
+ const c=el('div','card');
+ c.appendChild(el('div','kicker',kicker));
+ c.appendChild(el('div','explain',explain));
+ const wrap=el('div');wrap.style.marginTop='8px';
+ items.forEach((it,i)=>{
+  const r=el('div','classify-item');r.appendChild(el('div','','<b>'+(i+1)+'.</b> '+it.n));
+  const bs=el('div','row');Object.keys(labels).forEach(code=>{const b=el('button','mini'+(ans[i]===code?' sel':''),labels[code]);b.onclick=()=>{setans(i,code);renderPareto();};bs.appendChild(b);});
+  r.appendChild(bs);
+  if(chk&&ans[i]){r.appendChild(el('span','',ans[i]===it.c?'<span class="tagok">✓ correct</span>':'<span class="tagno">✗ → '+labels[it.c]+'</span>'));}
+  wrap.appendChild(r);
+ });
+ c.appendChild(wrap);
+ const cr=el('div','row');cr.style.marginTop='8px';const cb=el('button','act btn-t','Check all');const out=el('div','center');out.style.marginTop='8px';
+ cb.onclick=()=>{setchk(true);renderPareto();};
+ if(chk){let ok=0;items.forEach((it,i)=>{if(ans[i]===it.c)ok++;});out.innerHTML='<b>'+ok+'/'+items.length+' correct.</b>';}
+ cr.appendChild(cb);c.appendChild(cr);c.appendChild(out);host.appendChild(c);
+}
+function renderPareto(){
+ const host=$('#pareto');host.innerHTML='';
+ const intro=el('div','card');
+ intro.innerHTML='<div class="kicker">📊 M&E drills · the two skills examiners test most</div><p class="note">Place items on the results chain, and match evaluation questions to the right OECD-DAC criterion.</p>';
+ host.appendChild(intro);
+ box(host,'🔗 Results chain','<b>❓</b> Classify each item as Input, Output, Outcome or Impact, then Check all.',CHAIN,CLAB,CH_ANS,CH_CHK,(i,c)=>{CH_ANS[i]=c;CH_CHK=false;},(v)=>{CH_CHK=v;});
+ box(host,'🎯 OECD-DAC criteria','<b>❓</b> Match each evaluation question to its DAC criterion, then Check all.',DAC,DLAB,DA_ANS,DA_CHK,(i,c)=>{DA_ANS[i]=c;DA_CHK=false;},(v)=>{DA_CHK=v;});
+}
+
+/* ============================ BOOT ============================ */
+try{
+  switchMode(S.lastMode&&MODES.includes(S.lastMode)?S.lastMode:'dash');
+}catch(err){
+  const b=document.createElement('div');
+  b.style.cssText='background:#fdeaea;border:1px solid #dc2626;color:#991b1b;padding:14px;border-radius:10px;margin:12px 0;font-size:14px';
+  b.textContent='⚠ The studio hit an error while starting: '+err.message+'. Please report this.';
+  const w=document.querySelector('.wrap');if(w)w.prepend(b);
+  console.error(err);
+}
+</script>
+</body>
+</html>

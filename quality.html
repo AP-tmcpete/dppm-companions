@@ -1,0 +1,1252 @@
+<!DOCTYPE html>
+<!-- Project Quality Management Student Companion · by Peter Arutu -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project Quality Management Student Companion</title>
+<style>
+:root{
+  color-scheme: light;
+  --bg:#f6f7fb; --card:#ffffff; --ink:#1d2333; --muted:#6b7280; --line:#e6e8f0;
+  --indigo:#4f46e5; --indigo-soft:#eef0ff; --teal:#0d9488; --teal-soft:#e6f7f4;
+  --amber:#d97706; --amber-soft:#fff4e3; --red:#dc2626; --green:#16a34a; --green-soft:#e8f7ec;
+  --crit:#dc2626; --high:#d97706; --med:#0d9488;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:18px 16px 80px}
+h1,h2,h3{margin:0 0 .3em}
+h1{font-size:22px;letter-spacing:-.3px}
+.sub{color:var(--muted);font-size:13px;margin:0 0 16px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px;position:sticky;top:0;z-index:20;background:linear-gradient(var(--bg),var(--bg) 70%,rgba(246,247,251,0));padding:10px 0}
+.tab{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:9px 13px;border-radius:10px;cursor:pointer;font-weight:600;font-size:13.5px;transition:.15s}
+.tab:hover{border-color:var(--indigo)}
+.tab.on{background:var(--indigo);color:#fff;border-color:var(--indigo)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:0 0 16px;box-shadow:0 1px 2px rgba(20,20,50,.03)}
+.grid{display:grid;gap:12px}
+.g3{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.stat{background:var(--indigo-soft);border-radius:12px;padding:14px;text-align:center}
+.stat .n{font-size:26px;font-weight:800;color:var(--indigo);line-height:1}
+.stat .l{font-size:12px;color:var(--muted);margin-top:4px}
+.chip{display:inline-block;font-size:11px;font-weight:700;padding:3px 8px;border-radius:20px;vertical-align:middle}
+.c-crit{background:#fdeaea;color:var(--crit)} .c-high{background:var(--amber-soft);color:var(--high)} .c-med{background:var(--teal-soft);color:var(--med)}
+.topicrow{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.topicrow:last-child{border:0}
+.topicrow .ic{font-size:22px;width:30px;text-align:center}
+.topicrow .nm{flex:1;font-weight:600}
+.prog{height:8px;background:var(--line);border-radius:8px;overflow:hidden;width:120px}
+.prog>i{display:block;height:100%;background:var(--teal);border-radius:8px;transition:width .4s}
+.pct{font-size:12px;color:var(--muted);width:36px;text-align:right}
+button.act{border:0;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer;font-size:14px}
+.btn-i{background:var(--indigo);color:#fff} .btn-t{background:var(--teal);color:#fff}
+.btn-g{background:#eef1f6;color:var(--ink)} .btn-ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+button.act:hover{filter:brightness(1.05)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.spread{justify-content:space-between}
+.filterbtn{border:1px solid var(--line);background:var(--card);padding:6px 11px;border-radius:20px;cursor:pointer;font-size:12.5px;font-weight:600}
+.filterbtn.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.muted{color:var(--muted)}
+.q{font-size:16px;font-weight:600;margin:6px 0 14px}
+.opt{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);padding:12px 14px;border-radius:10px;margin-bottom:9px;cursor:pointer;font-size:14.5px;transition:.12s}
+.opt:hover{border-color:var(--indigo);background:var(--indigo-soft)}
+.opt.correct{background:var(--green-soft);border-color:var(--green);font-weight:600}
+.opt.wrong{background:#fdeaea;border-color:var(--red)}
+.opt.dim{opacity:.6}
+.explain{background:#f3f4ff;border-left:4px solid var(--indigo);padding:11px 14px;border-radius:0 8px 8px 0;font-size:13.5px;margin-top:6px}
+.flash{perspective:1400px;height:280px;margin:0 0 12px;cursor:pointer}
+.flash-inner{position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d}
+.flash.flip .flash-inner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;border-radius:14px;border:1px solid var(--line);padding:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.face.front{background:linear-gradient(135deg,#eef0ff,#fff)}
+.face.back{background:linear-gradient(135deg,#e6f7f4,#fff);transform:rotateY(180deg);overflow:auto;justify-content:flex-start}
+.face .lbl{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.face .term{font-size:21px;font-weight:800}
+.face.back .body{font-size:14px;text-align:left;width:100%}
+.exam-item{border:1px solid var(--line);border-radius:12px;margin-bottom:12px;overflow:hidden}
+.exam-head{padding:14px 16px;cursor:pointer;display:flex;gap:10px;align-items:flex-start;background:var(--card)}
+.exam-head:hover{background:var(--indigo-soft)}
+.exam-head .mk{flex-shrink:0;font-size:11px;font-weight:800;color:var(--indigo);background:var(--indigo-soft);padding:3px 9px;border-radius:20px}
+.exam-body{padding:0 16px;max-height:0;overflow:hidden;transition:max-height .35s ease,padding .35s}
+.exam-body.open{max-height:3000px;padding:4px 16px 16px}
+.ans{background:#fafbff;border:1px dashed var(--line);border-radius:10px;padding:12px 14px;margin-top:10px}
+.ans h4{margin:.2em 0 .4em;color:var(--teal);font-size:13px}
+table{border-collapse:collapse;width:100%;font-size:13px;margin:8px 0}
+th,td{border:1px solid var(--line);padding:6px 9px;text-align:left}
+th{background:var(--indigo-soft)}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+tr.vital td{background:var(--green-soft);font-weight:600}
+tr.line80 td{border-bottom:2px solid var(--red)}
+.kicker{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--indigo);font-weight:700;margin-bottom:4px}
+.note{font-size:12.5px;color:var(--muted);margin-top:10px}
+canvas{max-width:100%}
+.pill{font-size:11px;background:#eef1f6;border-radius:20px;padding:2px 9px;color:var(--muted);font-weight:600}
+.hidden{display:none!important}
+.center{text-align:center}
+.big{font-size:34px;font-weight:800}
+.formula{font-family:"Cambria Math",Georgia,serif;font-style:italic;background:#f3f4ff;padding:2px 7px;border-radius:6px}
+.classify-item{border:1px solid var(--line);border-radius:9px;padding:9px 11px;margin-bottom:7px;font-size:13.5px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.mini{border:0;border-radius:7px;padding:4px 9px;font-size:12px;font-weight:600;cursor:pointer;background:#eef1f6}
+.mini.sel{background:var(--indigo);color:#fff}
+.tagok{color:var(--green);font-weight:700}.tagno{color:var(--red);font-weight:700}
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:24px}
+@media(max-width:560px){.flash{height:320px}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+<nav style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:9px 11px;margin:0 0 14px;background:#0c447c;border-radius:12px;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif"><a href="index.html" style="color:#fff;text-decoration:none;font-weight:700;font-size:13px;margin-right:6px">⬇ All Modules</a><a href="quality.html" style="background:#fff;color:#0c447c;text-decoration:none;padding:4px 10px;border-radius:20px;font-size:12.5px;white-space:nowrap">🎓 Quality</a><a href="cost.html" style="background:rgba(255,255,255,.14);color:#fff;text-decoration:none;padding:4px 10px;border-radius:20px;font-size:12.5px;white-space:nowrap">🧮 Cost</a><a href="risk.html" style="background:rgba(255,255,255,.14);color:#fff;text-decoration:none;padding:4px 10px;border-radius:20px;font-size:12.5px;white-space:nowrap">🎲 Risk & Disaster</a><a href="mne.html" style="background:rgba(255,255,255,.14);color:#fff;text-decoration:none;padding:4px 10px;border-radius:20px;font-size:12.5px;white-space:nowrap">📊 Monitoring & Evaluation</a><a href="procurement.html" style="background:rgba(255,255,255,.14);color:#fff;text-decoration:none;padding:4px 10px;border-radius:20px;font-size:12.5px;white-space:nowrap">🏷️ Procurement</a><a href="research.html" style="background:rgba(255,255,255,.14);color:#fff;text-decoration:none;padding:4px 10px;border-radius:20px;font-size:12.5px;white-space:nowrap">🔬 Research Methods</a></nav>
+  <div class="row spread" style="align-items:flex-end">
+    <div>
+      <h1>🎓 Project Quality Management Student Companion</h1>
+      <p class="sub">UMI · DPPM Semester 2 · Live, resumable practice across 5 exam areas · <b>Created by Peter Arutu</b> · © 2026</p>
+    </div>
+    <button class="filterbtn" id="resetBtn" title="Clear all saved progress">↺ Reset progress</button>
+  </div>
+
+  <div class="bar" id="tabs">
+    <button class="tab on" data-m="dash">📊 Dashboard</button>
+    <button class="tab" data-m="notes">📖 Study Notes</button>
+    <button class="tab" data-m="mcq">⚡ MCQ Rapid-Fire</button>
+    <button class="tab" data-m="flash">🃏 Flashcards</button>
+    <button class="tab" data-m="exam">📝 Exam Mode</button>
+    <button class="tab" data-m="pareto">📈 Pareto & CoQ Drills</button>
+  </div>
+
+  <!-- DASHBOARD -->
+  <section id="dash"></section>
+
+  <!-- NOTES -->
+  <section id="notes" class="hidden"></section>
+
+  <!-- MCQ -->
+  <section id="mcq" class="hidden"></section>
+
+  <!-- FLASH -->
+  <section id="flash" class="hidden"></section>
+
+  <!-- EXAM -->
+  <section id="exam" class="hidden"></section>
+
+  <!-- PARETO -->
+  <section id="pareto" class="hidden"></section>
+
+  <footer>
+    <div style="font-weight:700;color:var(--ink)">© 2026 Peter Arutu · Licensed under CC BY-NC 4.0</div>
+    <div>Project Quality Management Student Companion — created by Peter Arutu. You may share and adapt this work for <b>non-commercial</b> use <b>with attribution to the author</b>; commercial use is not permitted.</div>
+    <div style="margin-top:6px">Disclaimer: this is an independent study aid provided “as is”, with no warranty of accuracy or fitness for any purpose, and is not affiliated with or endorsed by any university, examination body or certification organisation. Always study alongside the official course materials. Progress is saved locally in your browser.</div>
+  </footer>
+</div>
+
+<script>
+/* ============================ DATA ============================ */
+const TOPICS=[
+ {id:'tools',name:'Quality Management Tools (7QC)',icon:'🔧',pri:'CRITICAL',cls:'c-crit'},
+ {id:'process',name:'QM Process: Plan / Assure / Control',icon:'🔄',pri:'CRITICAL',cls:'c-crit'},
+ {id:'theorists',name:'Theorists & Philosophies',icon:'👤',pri:'HIGH',cls:'c-high'},
+ {id:'coq',name:'Cost of Quality (PAF)',icon:'💰',pri:'HIGH',cls:'c-high'},
+ {id:'service',name:'Service Quality & People',icon:'🤝',pri:'MED-HIGH',cls:'c-med'}
+];
+const TNAME=Object.fromEntries(TOPICS.map(t=>[t.id,t.name]));
+
+/* ---- STUDY NOTES (review for understanding, then test for recall) ---- */
+const NOTES={
+ tools:[
+  {h:'The Seven Quality-Control (7QC) Tools',html:'<p>Seven simple, visual tools that turn raw observation into objective, data-driven decisions so a team agrees on facts rather than opinions.</p><table><tr><th>Tool</th><th>Purpose</th><th>When to use</th></tr><tr><td>Fishbone (Ishikawa)</td><td>Find root causes</td><td>A problem has many possible causes</td></tr><tr><td>Pareto chart</td><td>Prioritise causes by frequency</td><td>Focus limited resources on the biggest impact</td></tr><tr><td>Control chart</td><td>Monitor process stability</td><td>Ongoing production or service delivery</td></tr><tr><td>Flowchart</td><td>Map process steps</td><td>Documenting or improving a process</td></tr><tr><td>Check sheet</td><td>Collect data</td><td>Counting defects by category</td></tr><tr><td>Histogram</td><td>Show distribution</td><td>Understanding variation in data</td></tr><tr><td>Scatter diagram</td><td>Show relationship</td><td>Testing cause-effect between two variables</td></tr></table><p class="note">Logical order in practice: Check sheet → Fishbone → Pareto → Control chart.</p>'},
+  {h:'Pareto Chart (80/20) — the most exam-critical tool',html:'<p>Principle: about 80% of a problem comes from about 20% of the causes — find and fix those "vital few".</p><p><b>Steps:</b> 1) list causes and frequencies; 2) sort highest to lowest; 3) individual % = (frequency ÷ total) × 100; 4) cumulative %; 5) draw bars (individual %) plus a cumulative line; 6) read off the causes left of the 80% line.</p><p><b>Worked example (73 staff-training cases):</b> Training 32 (43.8%, cum 43.8%), Commitment 20 (cum 71.2%), Resources 8 (cum 82.2%) — the vital few are Training, Commitment and Resources.</p>'},
+  {h:'Fishbone / Ishikawa Diagram (6M)',html:'<p>Fish-head = the problem; the big bones = cause categories; small bones = specific causes.</p><p><b>The 6Ms:</b> Man (skills, training), Machine (equipment), Method (procedures), Material (inputs), Measurement (calibration, data accuracy), Mother Nature (environment). It generates hypotheses to test with data.</p>'},
+  {h:'Control Chart',html:'<p>A time-series chart with three lines: <b>UCL = x̄ + 3σ</b>, the centre line = process mean (x̄), and <b>LCL = x̄ − 3σ</b>.</p><p>Points inside the limits = normal common-cause variation (in control). A point outside the limits, or 7+ consecutive points on one side of the mean (a "run"), signals a special/assignable cause to investigate.</p>'},
+  {h:'Flowchart · Check sheet · Histogram · Scatter',html:'<p><b>Flowchart:</b> oval = start/end, rectangle = process, diamond = decision, arrow = flow. Exposes bottlenecks.</p><p><b>Check sheet:</b> a tally form for real-time data collection; its counts feed a Pareto chart or histogram.</p><p><b>Histogram:</b> continuous data grouped into classes (about √n classes); bars touch. Shows centre, spread and shape.</p><p><b>Scatter diagram:</b> plots two variables — upward cluster = positive correlation, downward = negative, random = none. It shows correlation, not causation.</p>'},
+  {h:'Beyond the 7QC Tools',html:'<p><b>Six Sigma / DMAIC:</b> Define → Measure → Analyse → Improve → Control; target 3.4 defects per million opportunities (DPMO).</p><p><b>Statistical / acceptance sampling:</b> infer a batch from a representative sample when 100% inspection is too costly or destructive.</p><p><b>Benchmarking:</b> compare against best-in-class (internal, competitive, functional, generic).</p><p><b>QFD / House of Quality:</b> translates customer requirements (WHATs) into design features (HOWs).</p>'},
+  {h:'Benchmarking & Cost-Benefit Analysis',html:'<p><b>Benchmarking</b> compares your practices to best-in-class to find and close gaps. Four types: <b>Competitive</b> (vs a rival), <b>Functional</b> (vs a non-competitor great at that process), <b>Internal</b> (your own teams), <b>Generic</b> (cross-industry). Steps: find the weak process → find the leader → learn how → analyse the gap → act.</p><p><b>Cost-Benefit Analysis</b> decides whether a quality investment is worth it. <b>Payback = Total Costs ÷ Total Annual Benefits</b>; for multi-year cases use the time value of money / <b>NPV</b> (positive NPV = creates value). Include opportunity costs and justified intangibles.</p>'}
+ ],
+ process:[
+  {h:'The Three Quality Processes',html:'<table><tr><th>Process</th><th>Question</th><th>Focus</th><th>Orientation</th></tr><tr><td>Quality Planning</td><td>What will we do?</td><td>Standards & QMP</td><td>Proactive</td></tr><tr><td>Quality Assurance (QA)</td><td>Are we doing it right?</td><td>Process</td><td>Proactive</td></tr><tr><td>Quality Control (QC)</td><td>Did we do it right?</td><td>Product / output</td><td>Reactive</td></tr></table><p class="note">Prevention (building quality in) is cheaper and more effective than inspection (catching defects later).</p>'},
+  {h:'Quality Planning & the Quality Management Plan (QMP)',html:'<p>Planning identifies the relevant standards and how to meet them. Its output is the QMP. Aim to list 8+ components in an exam: standards; measurable objectives/metrics; roles & responsibilities; QA activities; QC checkpoints & acceptance criteria; tools & techniques; non-conformance procedures; reporting; budget/resources; continuous-improvement mechanisms.</p><p><b>Planning techniques:</b> cost-benefit analysis, benchmarking, Design of Experiments, flowcharting.</p>'},
+  {h:'Quality Assurance (QA)',html:'<p>Systematic auditing of <b>processes</b> to ensure the right procedures are followed — proactive, prevents defects. Activities: quality audits, process analysis, benchmarking, root-cause analysis, team training, document review, supplier audits, corrective-action tracking.</p>'},
+  {h:'Quality Control (QC)',html:'<p>Monitoring and inspecting the <b>product/output</b> against standards — reactive, detects defects. Tools: control charts, inspection, statistical sampling, Pareto analysis. Key ideas: tolerance (acceptable range of variation), prevention vs inspection, conformance vs non-conformance.</p>'},
+  {h:'PDCA Cycle',html:'<p><b>Plan</b> (identify a problem/opportunity) → <b>Do</b> (pilot a solution on a small scale) → <b>Check</b> (measure results) → <b>Act</b> (standardise if successful, otherwise return to Plan). Maps to the three processes: Plan→Planning, Do→Assurance, Check→Control, Act→Improvement.</p>'},
+  {h:'Promoting Quality in Uganda · Bottlenecks · Standards',html:'<p><b>Strategies (12-mark staple):</b> top-management commitment; training/capacity; develop & enforce standards (UNBS, ISO 9001); resource provision; stakeholder engagement; institutionalise the 7QC tools; quality auditing; performance measurement; continuous improvement; contract-compliance monitoring; beneficiary feedback; reduce political interference.</p><p><b>Bottlenecks (5-mark staple):</b> limited funding; low staff capacity; weak enforcement; political pressure; low-bid procurement; inadequate testing infrastructure; corruption; donor speed-over-quality.</p><p><b>ISO 9001 vs UNBS:</b> ISO 9001 is a process/management-system standard (how you manage quality; 7 principles); UNBS sets product/specification standards (what the product must achieve).</p>'},
+  {h:'Requirements → Measurable Standards (and ITTO)',html:'<p>Quality is defined by stakeholder requirements — <b>functional, technical, regulatory, performance, user</b>. Translate each into a measurable, verifiable standard: “durable road” → lasts ≥ 10 years; “enough water” → ≥ 50,000 L/day. An <b>operational definition</b> states what is measured, how, and the acceptable level (road width = 8 m, asphalt = 5 cm).</p><p><b>PMBOK ITTO for planning</b> — Inputs: charter, PM plan, stakeholder & risk registers, EEFs, OPAs. Tools: CBA, cost of quality, benchmarking, Design of Experiments, expert judgment, meetings. Outputs: QMP, quality metrics, checklists.</p>'}
+ ],
+ theorists:[
+  {h:'The Four Gurus — Quick Reference',html:'<table><tr><th>Guru</th><th>Signature model</th><th>Definition of quality</th></tr><tr><td>W. E. Deming</td><td>14 Points + PDCA</td><td>Reduction of variation</td></tr><tr><td>Joseph Juran</td><td>Quality Trilogy</td><td>Fitness for use</td></tr><tr><td>Philip Crosby</td><td>Zero Defects + 4 Absolutes</td><td>Conformance to requirements</td></tr><tr><td>Kaoru Ishikawa</td><td>Fishbone + Quality Circles</td><td>Company-wide engagement</td></tr></table>'},
+  {h:'Deming — 14 Points & the 85% Claim',html:'<p>Deming argued ~85% of quality problems are caused by the <b>system</b> (management’s responsibility), not the worker. Key points: create constancy of purpose; cease dependence on mass inspection; end lowest-tender contracting; institute training and leadership; <b>drive out fear</b>; break down barriers; eliminate slogans and numerical quotas; make improvement everyone’s job.</p><p>Distinguishes <b>common-cause</b> variation (the system) from <b>special-cause</b> variation (a specific event). PDCA is his (Shewhart) cycle.</p>'},
+  {h:'Juran — Quality Trilogy',html:'<p>Quality is <b>"fitness for use"</b>. The Trilogy = Quality Planning, Quality Control and Quality Improvement. Juran applied Pareto’s 80/20 principle to quality, giving the "vital few". He accepted a practical optimal cost rather than absolute zero defects.</p>'},
+  {h:'Crosby — Quality is Free',html:'<p>The <b>4 Absolutes:</b> 1) quality = conformance to requirements; 2) the system is prevention (not inspection); 3) the standard is Zero Defects (not an "acceptable" defect level); 4) measure by the Price of Non-conformance (PONC). "Quality is Free" because conformance always costs less than non-conformance.</p>'},
+  {h:'Ishikawa — Tools & Quality Circles',html:'<p>Developed the fishbone diagram and promoted <b>Quality Circles</b> — small (about 5–12), voluntary worker groups that solve problems in their own area using the 7QC tools. Championed Company-Wide Quality Control (CWQC) and the democratisation of quality tools so all workers, not just engineers, can use them.</p>'},
+  {h:'Evolution of Quality & the Pioneers',html:'<p><b>History:</b> Code of Hammurabi (~1792 BC, builder accountability) → craft era → Industrial Revolution (quantity over quality) → Bell Labs statistical QC (1920s, Shewhart) → Deming & Juran in Japan (1950s–70s) → Western catch-up (Ford–Deming, Baldrige, ISO 9000 in 1987, EFQM 1991) → TQM → Six Sigma/Lean.</p><p><b>Five eras:</b> Inspection → Quality Control → Quality Assurance → TQM → Strategic Quality Management. <b>Deming’s chain reaction:</b> better quality → lower costs → higher productivity → capture the market → stay in business. The human side — Mayo’s Hawthorne effect, McGregor’s Theory Y — underpins employee engagement. <b>Feigenbaum:</b> Total Quality Control, “make it right the first time”.</p>'}
+ ],
+ coq:[
+  {h:'The PAF Model',html:'<p>All quality costs split into: <b>Cost of Conformance</b> = Prevention + Appraisal, and <b>Cost of Non-conformance</b> = Internal failure + External failure. Total COQ = Prevention + Appraisal + Internal failure + External failure.</p>'},
+  {h:'The Four Categories (with examples)',html:'<table><tr><th>Category</th><th>Meaning</th><th>Examples</th></tr><tr><td>Prevention</td><td>Stop defects occurring</td><td>Training, planning, supplier evaluation, design review, preventive maintenance</td></tr><tr><td>Appraisal</td><td>Detect defects before delivery</td><td>Inspection, lab testing, calibration, compliance audits</td></tr><tr><td>Internal failure</td><td>Defect caught before delivery</td><td>Rework, scrap, re-inspection, downtime</td></tr><tr><td>External failure</td><td>Defect found after delivery</td><td>Warranty, recalls, litigation, lost reputation (most expensive)</td></tr></table>'},
+  {h:'Cost as a "Bottleneck" — Crosby’s Rebuttal',html:'<p>Common objection: "we can’t afford quality." Crosby’s reply: non-conformance always costs more than conformance; failure costs are 60–80% of total quality cost in weak systems; rework costs several times the original; reputational and legal costs compound. Cost is a <b>perceived</b>, not a real, barrier once the full picture is analysed.</p>'},
+  {h:'COQ Calculation Example',html:'<p>Prevention (training 5 + supplier eval 3) = 8M (9.5%); Appraisal (inspection 8 + testing 4) = 12M (14.3%); Internal failure (rework 20 + rejection 7) = 27M (32.1%); External failure (warranty 15 + emergency repairs 25) = 40M (47.6%); Total = 87M. Prevention is only 9.5% — tripling it to cut the much larger failure costs yields a net saving.</p>'},
+  {h:'Worked Example & Hidden Costs',html:'<p><b>Road-project CoQ (UGX):</b> Prevention 30M (9%) + Appraisal 60M (19%) = Conformance 90M; Internal 80M (25%) + External 150M (47%) = Non-conformance 230M; Total 320M — non-conformance ≈ <b>2.6× conformance</b>. To answer a calculation question: classify each item under PAF, total each, compute %, then recommend shifting spend to prevention.</p><p><b>Hidden / “iceberg” costs</b> — lost customers, lost future contracts, reputation damage, management fire-fighting — are real but rarely measured, so reported Cost of Quality understates the true cost of poor quality.</p>'}
+ ],
+ service:[
+  {h:'Why Services Differ from Goods',html:'<p>Services are <b>intangible</b>, <b>heterogeneous</b> (variable), <b>inseparable</b> (produced and consumed together) and <b>perishable</b> (cannot be stored). So quality is judged by the customer’s perception, which is why SERVQUAL was developed.</p>'},
+  {h:'SERVQUAL & the RATER Dimensions',html:'<p>Developed by Parasuraman, Zeithaml & Berry (1988): service quality = the gap between expected and perceived service across five dimensions.</p><table><tr><th>RATER</th><th>Meaning</th></tr><tr><td>Reliability</td><td>Deliver the promised service dependably and accurately</td></tr><tr><td>Assurance</td><td>Staff knowledge and courtesy that inspires trust</td></tr><tr><td>Tangibles</td><td>Facilities, equipment, staff appearance</td></tr><tr><td>Empathy</td><td>Caring, individualised attention</td></tr><tr><td>Responsiveness</td><td>Willingness to help and give prompt service</td></tr></table>'},
+  {h:'The 5-Gap Model',html:'<p><b>Gap 1 Knowledge:</b> management misreads customer expectations. <b>Gap 2 Standards:</b> standards don’t reflect that understanding. <b>Gap 3 Delivery:</b> service falls short of the standards. <b>Gap 4 Communications:</b> promises exceed delivery. <b>Gap 5 Perception:</b> expected vs perceived service — the key measured gap, where Gap 5 = Gap 1 + Gap 2 + Gap 3 + Gap 4.</p>'},
+  {h:'Determinants of Service Quality',html:'<p>Customer expectations; staff competence; leadership commitment; service design; physical environment (tangibles); communication; continuous feedback loops; resource adequacy; technology; stakeholder involvement.</p>'},
+  {h:'People, Leadership & Relationship Management',html:'<p>Quality is achieved by people, not systems alone. <b>Leadership</b> sets the tone, allocates resources and removes barriers (Deming’s 85%). <b>Engagement</b> levers: training, empowerment (authority to stop a process), recognition, quality circles, psychological safety (Deming’s "drive out fear"). <b>Relationship management:</b> manage client, contractor, supplier and community relationships — approved-supplier lists and partnerships over lowest-bid switching.</p>'},
+  {h:'Measuring Service Quality (IHVP, Gaps & Tools)',html:'<p><b>IHVP:</b> services are Intangible, Inseparable, Variable and Perishable — so quality cannot be inspected before delivery; it happens live. <b>SERVQUAL score = Perception − Expectation</b> per RATER dimension. The <b>5-Gap model (Parasuraman, Zeithaml & Berry, 1985)</b> shows failures arise from predictable gaps — diagnose which gap is open before fixing.</p><p><b>Measurement tools:</b> CSAT (rate 1–5), NPS (= %Promoters − %Detractors), mystery shopping, focus groups, complaints Pareto, SLA/KPI dashboards — use in combination. <b>Lean DOWNTIME</b> removes service waste; <b>Donabedian</b> (Structure → Process → Outcome) and <b>MEAL</b> apply in health and NGO work.</p>'}
+ ]
+};
+
+/* ---- MCQ (correct index in `a`) ---- */
+const MCQ=[
+ // TOOLS
+ {t:'tools',q:'Which 7QC tool applies the 80/20 principle to prioritise causes by frequency?',o:['Fishbone diagram','Pareto chart','Histogram','Scatter diagram'],a:1,e:'The Pareto chart ranks causes highest→lowest and marks the 80% line; the “vital few” to its left solve ~80% of the problem.'},
+ {t:'tools',q:'The “6Ms” (Man, Machine, Method, Material, Measurement, Mother Nature) are the cause categories of which tool?',o:['Control chart','Check sheet','Fishbone / Ishikawa diagram','Flowchart'],a:2,e:'The fishbone’s “big bones” are the 6M categories; the fish-head states the problem.'},
+ {t:'tools',q:'What is the formula for the Upper Control Limit on a control chart?',o:['x̄ + 2σ','x̄ + 3σ','x̄ × 3σ','x̄ − 3σ'],a:1,e:'UCL = x̄ + 3σ and LCL = x̄ − 3σ. Points outside these limits signal a special (assignable) cause.'},
+ {t:'tools',q:'A point falling outside the control limits indicates:',o:['Common-cause (random) variation','An in-control process','A special / assignable cause to investigate','A measurement error only'],a:2,e:'Outside UCL/LCL = out of control = assignable cause. Within limits = normal common-cause variation.'},
+ {t:'tools',q:'Which tool best reveals the relationship between two variables (e.g., working hours vs accidents)?',o:['Histogram','Scatter diagram','Check sheet','Pareto chart'],a:1,e:'A scatter diagram plots X vs Y; an upward cluster = strong positive correlation (more hours → more accidents).'},
+ {t:'tools',q:'In a histogram, the bars touch each other because the data is:',o:['Categorical','Continuous','Binary','Ordinal only'],a:1,e:'Histograms show continuous data grouped into class intervals, so bars touch. Bar charts (categorical) have gaps.'},
+ {t:'tools',q:'In a flowchart, the diamond symbol represents:',o:['Start / End','A process step','A decision (Yes/No)','A document produced'],a:2,e:'Oval = start/end, rectangle = process, diamond = decision, arrow = flow.'},
+ {t:'tools',q:'Data collected on a check sheet most directly feeds into which tool?',o:['Scatter diagram','Pareto chart / histogram','Control chart only','Flowchart'],a:1,e:'Use the check sheet first to tally defects by category, then build a Pareto chart or histogram from it.'},
+ {t:'tools',q:'In a Pareto analysis of 73 staff-training cases — Training (32 cases), Commitment (20), Resources (8), Appraisal (6), Management style (4) and Supervision (3) — which group of causes must be addressed to resolve approximately 80% of the problem?',o:['Training only','Training and Commitment','Training, Commitment and Resources','All six causes equally'],a:2,e:'The cumulative percentages are 43.8%, then 71.2%, then 82.2%. The 80% line is crossed at Resources, so the vital few are Training, Commitment and Resources.'},
+ {t:'tools',q:'Six Sigma’s structured methodology DMAIC stands for:',o:['Define, Measure, Analyse, Improve, Control','Design, Make, Audit, Inspect, Close','Define, Model, Apply, Iterate, Confirm','Detect, Measure, Act, Implement, Check'],a:0,e:'DMAIC = Define → Measure → Analyse → Improve → Control. Six Sigma targets 3.4 defects per million opportunities (DPMO).'},
+ {t:'tools',q:'The Six Sigma quality target is approximately:',o:['34 DPMO','3.4 DPMO','340 DPMO','0 DPMO'],a:1,e:'Six Sigma = 3.4 Defects Per Million Opportunities.'},
+ {t:'tools',q:'Quality Function Deployment (House of Quality) is used to:',o:['Monitor process stability','Translate customer requirements into technical specifications','Collect tally data','Test variable correlation'],a:1,e:'QFD maps customer “WHATs” to design “HOWs”, translating voice-of-customer into engineering specs.'},
+ {t:'tools',q:'Acceptance sampling means:',o:['Inspecting 100% of items','Inspecting a random sample and accepting/rejecting the whole batch on the result','Only inspecting rejected items','Sampling customer opinions'],a:1,e:'Statistical/acceptance sampling infers batch quality from a representative subset when 100% inspection is too costly or destructive.'},
+ {t:'tools',q:'A rough rule for choosing the number of classes in a histogram of n data points is:',o:['n ÷ 2','√n','n × 2','log n only'],a:1,e:'≈ √n classes (e.g., √48 ≈ 7). Class width ≈ range ÷ number of classes.'},
+ {t:'tools',q:'Seven or more consecutive points on one side of the centre line on a control chart is called a:',o:['Spike','Run','Trend reversal','Tolerance band'],a:1,e:'A “run” of 7+ points one side of the mean signals non-random behaviour even if all points are within limits.'},
+ // PROCESS
+ {t:'process',q:'Quality Assurance is primarily concerned with the ____, whereas Quality Control is concerned with the ____.',o:['product; process','process; product','cost; schedule','client; contractor'],a:1,e:'QA audits the PROCESS (“are we doing it right?”); QC inspects the PRODUCT/output (“did we do it right?”).'},
+ {t:'process',q:'Which statement correctly pairs orientation with process?',o:['QA is reactive; QC is proactive','QA is proactive; QC is reactive','Both are reactive','Both are purely planning activities'],a:1,e:'QA prevents defects (proactive); QC detects them (reactive).'},
+ {t:'process',q:'The primary documented output of the Quality Planning process is the:',o:['Audit report','Quality Management Plan (QMP)','Inspection log','Defect register'],a:1,e:'Quality planning identifies relevant standards and how to meet them, documented in the QMP.'},
+ {t:'process',q:'In Deming’s PDCA cycle, measuring results against the planned objective corresponds to:',o:['Plan','Do','Check','Act'],a:2,e:'Plan→Quality Planning, Do→Assurance/implementation, Check→Quality Control, Act→continuous improvement.'},
+ {t:'process',q:'Which is a recognised technique used DURING quality planning?',o:['Cost-benefit analysis / benchmarking','Warranty claims','Product recall','Litigation tracking'],a:0,e:'Planning techniques include cost-benefit analysis, benchmarking, design of experiments, and flowcharting.'},
+ {t:'process',q:'“Tolerance” in quality control refers to:',o:['The statistical 3σ limits','The acceptable range of variation for a deliverable','The audit frequency','The number of defects allowed per year'],a:1,e:'Tolerance = the permitted range of variation (e.g., beam strength ±5%). Control limits (UCL/LCL) are statistically derived, distinct from tolerances.'},
+ {t:'process',q:'ISO 9001:2015 is best described as a:',o:['Product specification standard','Quality Management System (process) standard','Financial reporting standard','Construction material standard'],a:1,e:'ISO 9001 is a process/management-system standard (how you manage quality). UNBS sets product/specification standards (what the product must achieve).'},
+ {t:'process',q:'How many quality management principles underpin ISO 9001:2015?',o:['5','7','10','14'],a:1,e:'Seven: customer focus, leadership, engagement of people, process approach, improvement, evidence-based decisions, relationship management.'},
+ {t:'process',q:'Which is listed as a recurring bottleneck inhibiting quality in Ugandan projects?',o:['Excessive prevention spending','Low-bid procurement ignoring quality criteria','Too many qualified contractors','Over-training of staff'],a:1,e:'Bottlenecks include limited funding, low staff capacity, weak enforcement, political pressure, low-bid procurement, poor infrastructure, and corruption.'},
+ {t:'process',q:'Auditing the procurement process is an example of:',o:['Quality Control','Quality Assurance','Quality Planning','Cost accounting'],a:1,e:'Auditing a process = QA. Inspecting the delivered materials would be QC.'},
+ {t:'process',q:'A staff-training project’s “90% participant satisfaction, ≤5% dropout” are examples of:',o:['Quality objectives/metrics set during planning','External failure costs','SERVQUAL gaps','Control limits'],a:0,e:'Measurable quality objectives are a key element defined at the quality-planning stage.'},
+ // THEORISTS
+ {t:'theorists',q:'The “14 Points for Management” and the argument that 85% of quality problems stem from the system belong to:',o:['Juran','Crosby','Deming','Ishikawa'],a:2,e:'Deming: most quality problems are systemic (management’s responsibility), not the worker’s fault.'},
+ {t:'theorists',q:'“Quality is Free” and the Price of Non-conformance (PONC) are associated with:',o:['Deming','Crosby','Juran','Parasuraman'],a:1,e:'Crosby argued conformance always costs less than non-conformance; PONC quantifies the waste of poor quality.'},
+ {t:'theorists',q:'The Quality Trilogy (Planning, Control, Improvement) and “fitness for use” are central to:',o:['Juran','Crosby','Ishikawa','Deming'],a:0,e:'Juran defined quality as fitness for use and structured management into the Quality Trilogy; he also applied Pareto’s “vital few”.'},
+ {t:'theorists',q:'The fishbone diagram and Quality Circles were championed by:',o:['Deming','Crosby','Ishikawa','Juran'],a:2,e:'Ishikawa democratised quality tools and promoted Company-Wide Quality Control via Quality Circles.'},
+ {t:'theorists',q:'Crosby’s performance standard for quality is:',o:['Acceptable Quality Level','Zero Defects','Six Sigma','Continuous improvement'],a:1,e:'Crosby’s 4 Absolutes set the performance standard at Zero Defects (vs an “acceptable” defect level).'},
+ {t:'theorists',q:'Crosby’s definition of quality is:',o:['Fitness for use','Reduction of variation','Conformance to requirements','Customer delight'],a:2,e:'Crosby: quality = conformance to requirements, not “goodness” or excellence.'},
+ {t:'theorists',q:'The PDCA / Shewhart cycle is most correctly attributed to:',o:['Juran','Ishikawa','Deming','Crosby'],a:2,e:'PDCA is Deming’s (Shewhart) continuous-improvement cycle. Don’t attribute it to Juran or Ishikawa.'},
+ {t:'theorists',q:'Distinguishing “common-cause” from “special-cause” variation is a key idea of:',o:['Deming','Crosby','Juran','Parasuraman'],a:0,e:'Deming: common cause is inherent to the system (management fixes it); special cause is a specific identifiable event.'},
+ {t:'theorists',q:'Which best states Crosby’s “system of quality”?',o:['Inspection','Prevention','Detection','Statistical sampling'],a:1,e:'Crosby’s 4 Absolutes: definition = conformance, system = prevention, standard = zero defects, measurement = PONC.'},
+ {t:'theorists',q:'Quality Circles are typically described as:',o:['Mandatory engineer-only committees','Small voluntary worker groups (≈5–12) solving problems in their own area','Government inspection teams','External audit panels'],a:1,e:'Ishikawa’s Quality Circles are voluntary shop-floor groups using 7QC tools to identify and solve local problems.'},
+ // COQ
+ {t:'coq',q:'In the PAF model, the “A” stands for:',o:['Assurance','Appraisal','Audit','Acceptance'],a:1,e:'PAF = Prevention, Appraisal, Failure (internal + external).'},
+ {t:'coq',q:'Cost of Conformance is made up of:',o:['Internal + External failure','Prevention + Appraisal','Prevention + Internal failure','Appraisal + External failure'],a:1,e:'Cost of conformance (doing it right) = Prevention + Appraisal. Cost of non-conformance = Internal + External failure.'},
+ {t:'coq',q:'Training site engineers in quality standards is an example of a ____ cost.',o:['Prevention','Appraisal','Internal failure','External failure'],a:0,e:'Training stops defects from occurring → prevention cost (the most valuable category).'},
+ {t:'coq',q:'Final structural-integrity testing before handover is a ____ cost.',o:['Prevention','Appraisal','Internal failure','External failure'],a:1,e:'Inspection/testing to detect defects before delivery = appraisal cost.'},
+ {t:'coq',q:'Demolishing and rebuilding a wall that failed inspection (before handover) is a ____ cost.',o:['Prevention','Appraisal','Internal failure','External failure'],a:2,e:'Rework on a defect caught BEFORE the client receives it = internal failure cost.'},
+ {t:'coq',q:'A road collapsing within its guarantee period, repaired at the contractor’s cost, is a ____ cost.',o:['Prevention','Appraisal','Internal failure','External failure'],a:3,e:'Defect discovered AFTER delivery = external failure — the most expensive category (adds reputational and legal damage).'},
+ {t:'coq',q:'Which category is generally the MOST expensive?',o:['Prevention','Appraisal','Internal failure','External failure'],a:3,e:'External failures carry direct repair cost PLUS reputational loss, lost future contracts, and legal liability.'},
+ {t:'coq',q:'In poorly managed projects, failure costs typically represent what share of total quality cost?',o:['Under 10%','20–30%','60–80%','Exactly 50%'],a:2,e:'Failure costs dominate (60–80%) in weak systems; world-class organisations push this below ~10% by investing in prevention.'},
+ {t:'coq',q:'Crosby’s rebuttal to “cost is a bottleneck to quality” rests on the idea that:',o:['Quality cannot be measured','Non-conformance always costs more than conformance','Inspection is cheaper than prevention','Donors fund all quality activities'],a:1,e:'The Price of Non-conformance (rework, warranty, lost reputation) exceeds the cost of doing it right, so quality is “free” in the long run.'},
+ {t:'coq',q:'Calibrating survey instruments so measurements are accurate is a ____ cost.',o:['Prevention','Appraisal','Internal failure','External failure'],a:1,e:'Calibration supports accurate inspection/measurement → appraisal cost.'},
+ // SERVICE & PEOPLE
+ {t:'service',q:'The SERVQUAL model was developed by:',o:['Deming & Juran','Parasuraman, Zeithaml & Berry (1988)','Crosby & Ishikawa','PMI'],a:1,e:'Naming “Parasuraman’s SERVQUAL model (1988)” earns attribution marks in the exam.'},
+ {t:'service',q:'The RATER acronym for SERVQUAL dimensions stands for:',o:['Reliability, Assurance, Tangibles, Empathy, Responsiveness','Reliability, Accuracy, Trust, Efficiency, Respect','Responsiveness, Assurance, Timeliness, Empathy, Reliability','Reliability, Availability, Tangibles, Ethics, Reach'],a:0,e:'R-A-T-E-R = Reliability, Assurance, Tangibles, Empathy, Responsiveness.'},
+ {t:'service',q:'Gap 5 in the SERVQUAL gap model is the:',o:['Knowledge gap','Standards gap','Perception gap (expected vs perceived service)','Communications gap'],a:2,e:'Gap 5 (perception gap) is the key measured gap and equals Gap 1 + Gap 2 + Gap 3 + Gap 4.'},
+ {t:'service',q:'When management does not understand what customers expect, this is which gap?',o:['Gap 1 (Knowledge)','Gap 2 (Standards)','Gap 3 (Delivery)','Gap 4 (Communications)'],a:0,e:'Gap 1 = knowledge gap (e.g., MoH designs services without consulting patients).'},
+ {t:'service',q:'The SERVQUAL dimension capturing individualised, caring attention is:',o:['Reliability','Assurance','Empathy','Tangibles'],a:2,e:'Empathy = caring, individualised attention; Responsiveness = willingness to help promptly.'},
+ {t:'service',q:'When external communications create promises that exceed actual delivery, this is:',o:['Gap 2 (Standards)','Gap 3 (Delivery)','Gap 4 (Communications)','Gap 5 (Perception)'],a:2,e:'Gap 4 = communications gap (e.g., advertising “no waiting times” when reality is 3 hours).'},
+ {t:'service',q:'Which four characteristics distinguish services from goods?',o:['Tangible, storable, uniform, separable','Intangible, heterogeneous, inseparable, perishable','Cheap, fast, durable, testable','Standardised, inspectable, recallable, storable'],a:1,e:'Services are intangible, heterogeneous (variable), inseparable (produced & consumed together), and perishable (cannot be stored).'},
+ {t:'service',q:'Deming’s Point 8 (“drive out fear”) supports which people-engagement idea?',o:['Numerical quotas','Psychological safety to report quality concerns','Mass inspection','Lowest-tender contracting'],a:1,e:'Workers must feel safe to report substandard work and suggest improvements — psychological safety underpins quality culture.'},
+ {t:'service',q:'According to the notes, why are people central to quality?',o:['Systems and tools work independently of people','Quality is achieved by people, not systems alone','Only managers affect quality','Customers have no role in quality'],a:1,e:'Even the best processes fail without competent, motivated people; in services the service IS the person delivering it.'},
+ {t:'service',q:'Establishing approved-supplier lists and long-term partnerships instead of lowest-bid switching is an example of:',o:['Appraisal costing','Relationship management for quality','Statistical sampling','Gap 2 closure'],a:1,e:'Supplier relationship management (audits, approved lists, partnerships) protects input quality.'},
+ /* ===== EXPANDED BANK — full-sentence questions, scope 2020–2026 ===== */
+ {t:'tools',q:'Which quality tool would a project manager use to map the sequence of steps and decision points in a patient-registration process?',o:['Pareto chart','Flowchart','Histogram','Control chart'],a:1,e:'A flowchart maps process steps using standard symbols (oval, rectangle, diamond, arrow) and exposes bottlenecks and unclear decision points.'},
+ {t:'tools',q:'On a control chart, what does the centre line represent?',o:['The upper control limit','The process mean (x̄)','The lower control limit','The tolerance band'],a:1,e:'The centre line is the process mean (x̄); the UCL and LCL sit three standard deviations above and below it.'},
+ {t:'tools',q:'A scatter diagram of two variables shows the points scattered randomly with no discernible pattern. What does this indicate?',o:['A strong positive correlation','A strong negative correlation','No correlation between the variables','A curvilinear relationship'],a:2,e:'Randomly scattered points indicate there is no relationship between the two variables.'},
+ {t:'tools',q:'What is the correct first step when constructing a Pareto chart from raw cause data?',o:['Draw the cumulative line','List the causes with their frequencies and sort them from highest to lowest','Mark the 80% line','Calculate the standard deviation'],a:1,e:'You first list all causes and their frequencies, then sort from highest to lowest before calculating individual and cumulative percentages.'},
+ {t:'tools',q:'In the fishbone diagram, which of the 6M categories covers calibration and data-accuracy issues?',o:['Method','Measurement','Material','Mother Nature'],a:1,e:'Measurement covers calibration, instrument accuracy and the reliability of the data collected.'},
+ {t:'tools',q:'When building a histogram for 48 data points, approximately how many class intervals does the square-root rule suggest?',o:['About 4','About 7','About 12','About 24'],a:1,e:'The number of classes is approximately the square root of n; the square root of 48 is about 7.'},
+ {t:'tools',q:'Which of the seven quality-control tools is specifically designed for structured, real-time data collection using tally marks?',o:['Check sheet','Scatter diagram','Control chart','Pareto chart'],a:0,e:'A check sheet is a pre-formatted form for tallying occurrences by category in real time; its data then feeds a Pareto chart or histogram.'},
+ {t:'tools',q:'What distinguishes a histogram from an ordinary bar chart?',o:['A histogram can only show three categories','A histogram’s bars touch because the data is continuous, whereas a bar chart has gaps because the data is categorical','A histogram always uses percentages','A bar chart must be sorted from highest to lowest'],a:1,e:'Histograms display continuous data grouped into class intervals so the bars touch; bar charts show categorical data with gaps between bars.'},
+ {t:'tools',q:'Which of the following is NOT one of the original seven quality-control tools?',o:['Pareto chart','Quality Function Deployment','Histogram','Scatter diagram'],a:1,e:'Quality Function Deployment is an additional technique beyond the 7QC tools; the seven are fishbone, Pareto, control chart, flowchart, check sheet, histogram and scatter diagram.'},
+ {t:'tools',q:'In the scatter example plotting working hours against accidents, accidents rise steadily as hours increase. What does this pattern represent?',o:['No correlation','A strong positive correlation','A strong negative correlation','Random variation'],a:1,e:'When one variable rises as the other rises, the points cluster along an upward diagonal, indicating a strong positive correlation.'},
+ {t:'tools',q:'A control chart shows seven consecutive points falling below the centre line, although all points are within the control limits. How should this be interpreted?',o:['The process is perfectly stable','It is a run, a non-random signal worth investigating','It proves the process is out of specification','It is a measurement error and can be ignored'],a:1,e:'Seven or more consecutive points on one side of the mean form a run, signalling non-random behaviour even when all points lie within the limits.'},
+ {t:'tools',q:'During which phase of the Six Sigma DMAIC cycle are the root causes of a problem identified?',o:['Define','Measure','Analyse','Control'],a:2,e:'The Analyse phase identifies the root causes of the problem before solutions are designed in the Improve phase.'},
+ {t:'tools',q:'What is the main purpose of the Control phase in the DMAIC methodology?',o:['To define the project goals','To sustain the improvement and monitor the process so gains are not lost','To brainstorm root causes','To measure the baseline'],a:1,e:'Control sustains the improvement by monitoring the process and standardising the new way of working so the gains hold.'},
+ {t:'tools',q:'Acceptance sampling is most appropriate in which situation?',o:['When every item can be inspected cheaply','When 100% inspection is too costly or destructive','When there are no quality standards','When the process is already perfect'],a:1,e:'Acceptance sampling infers the quality of a whole batch from a representative sample, which is useful when full inspection is impractical, expensive or destructive.'},
+ {t:'tools',q:'The House of Quality matrix is the central tool of which technique?',o:['Six Sigma','Quality Function Deployment','Statistical process control','Benchmarking'],a:1,e:'Quality Function Deployment uses the House of Quality matrix to translate customer requirements (the WHATs) into technical design features (the HOWs).'},
+ {t:'tools',q:'A project manager wants to understand the spread and shape of variation in a set of continuous measurements. Which tool is most suitable?',o:['Flowchart','Histogram','Check sheet','Fishbone diagram'],a:1,e:'A histogram reveals the central tendency, spread and shape of a distribution of continuous data.'},
+ {t:'tools',q:'A weekly check sheet has recorded defect types at a construction site. Which tool is typically built next to decide which defects to tackle first?',o:['Scatter diagram','Pareto chart','Control chart','Flowchart'],a:1,e:'Check-sheet counts feed directly into a Pareto chart, which ranks the defects so the vital few can be prioritised.'},
+ {t:'tools',q:'Comparing your process directly against that of a named competitor is which type of benchmarking?',o:['Internal benchmarking','Competitive benchmarking','Generic benchmarking','Functional benchmarking'],a:1,e:'Competitive benchmarking compares performance against a direct competitor; internal, functional and generic benchmarking use other reference points.'},
+ {t:'tools',q:'Which tool would a team use first to brainstorm and categorise the possible causes of a single, clearly defined problem?',o:['Pareto chart','Fishbone (cause-and-effect) diagram','Control chart','Histogram'],a:1,e:'The fishbone diagram organises possible causes under the 6M categories around a single problem statement, generating hypotheses to test.'},
+ {t:'tools',q:'What is the target defect level associated with Six Sigma performance?',o:['34 defects per million opportunities','3.4 defects per million opportunities','340 defects per million opportunities','Zero defects guaranteed'],a:1,e:'Six Sigma targets 3.4 defects per million opportunities (DPMO).'},
+ {t:'process',q:'Which quality process answers the question “Are we following the right procedures?”',o:['Quality Planning','Quality Assurance','Quality Control','Quality Costing'],a:1,e:'Quality Assurance audits the process to confirm the right procedures are being followed; it is proactive.'},
+ {t:'process',q:'Inspecting a delivery of cement against its specification before it is used is an example of which process?',o:['Quality Planning','Quality Assurance','Quality Control','Benchmarking'],a:2,e:'Inspecting a delivered product against specification is Quality Control, which focuses on the output.'},
+ {t:'process',q:'Which document is the primary output of the Quality Planning process?',o:['The audit report','The Quality Management Plan','The defect register','The inspection log'],a:1,e:'Quality Planning identifies the relevant standards and how to meet them, documented in the Quality Management Plan.'},
+ {t:'process',q:'Which of the following is recognised as a quality-planning technique?',o:['Warranty tracking','Design of Experiments','Product recall','Litigation management'],a:1,e:'Planning techniques include cost-benefit analysis, benchmarking, Design of Experiments and flowcharting.'},
+ {t:'process',q:'In the PDCA cycle, piloting a solution on a small scale corresponds to which step?',o:['Plan','Do','Check','Act'],a:1,e:'The Do step implements the chosen solution on a small scale before wider roll-out.'},
+ {t:'process',q:'In the PDCA cycle, standardising a successful solution and rolling it out organisation-wide corresponds to which step?',o:['Plan','Do','Check','Act'],a:3,e:'The Act step standardises a proven solution and rolls it out; if the pilot failed, the team returns to Plan.'},
+ {t:'process',q:'Which national body is responsible for setting product and material standards in Uganda?',o:['PPDA','UNBS','NCHE','ISO'],a:1,e:'The Uganda National Bureau of Standards (UNBS) sets product and specification standards and issues the UNBS mark.'},
+ {t:'process',q:'What does ISO 9001 certification primarily demonstrate about an organisation?',o:['That its products are the cheapest','That it operates a systematic quality management system','That it never produces defects','That it is exempt from inspection'],a:1,e:'ISO 9001 is a process and management-system standard; certification shows a systematic, documented approach to managing quality.'},
+ {t:'process',q:'A tolerance of plus or minus five percent on beam strength is best described as:',o:['A statistical control limit','The acceptable range of variation set by the specification','The process mean','The audit frequency'],a:1,e:'A tolerance is the acceptable range of variation defined by the specification; it is distinct from the statistically derived control limits.'},
+ {t:'process',q:'Which strategy is repeatedly recommended in the notes for promoting project quality in Uganda?',o:['Reducing all inspection','Securing top-management commitment','Awarding contracts on lowest price','Removing quality audits'],a:1,e:'Top-management commitment is listed as the leading strategy; without leadership support staff treat quality as optional.'},
+ {t:'process',q:'Which of the following would you expect to find documented in a Quality Management Plan?',o:['Only the project budget','Non-conformance procedures and acceptance criteria','The marketing strategy','The staff payroll'],a:1,e:'A QMP documents standards, objectives, roles, QA and QC activities, acceptance criteria, non-conformance procedures and improvement mechanisms.'},
+ {t:'process',q:'Awarding a contract to the cheapest bidder while ignoring quality criteria is described in the notes as:',o:['Best-practice procurement','A bottleneck that inhibits quality','A form of quality assurance','A continuous-improvement method'],a:1,e:'Low-bid procurement that ignores quality is listed among the bottlenecks inhibiting quality levels in Ugandan projects.'},
+ {t:'process',q:'Which ISO 9001:2015 principle concerns involving, developing and motivating staff?',o:['Customer focus','Engagement of people','Process approach','Evidence-based decision making'],a:1,e:'Engagement of people is one of the seven ISO 9001:2015 principles, alongside customer focus, leadership, process approach, improvement, evidence-based decisions and relationship management.'},
+ {t:'process',q:'Conducting an independent audit of the procurement process belongs to which quality process?',o:['Quality Control','Quality Assurance','Quality Planning','Cost accounting'],a:1,e:'Auditing a process is Quality Assurance; inspecting the materials that procurement delivers would be Quality Control.'},
+ {t:'process',q:'Using statistical sampling to test a representative portion of finished deliverables is a tool of which process?',o:['Quality Planning','Quality Assurance','Quality Control','Benchmarking'],a:2,e:'Statistical sampling, inspection and control charts are Quality Control tools used to assess the output.'},
+ {t:'process',q:'Which sequence correctly orders the three quality management processes?',o:['Control, Assurance, Planning','Planning, Assurance, Control','Assurance, Planning, Control','Planning, Control, Assurance'],a:1,e:'Quality is planned first, assured through process during execution, and controlled by inspecting the outputs.'},
+ {t:'process',q:'For a Ugandan construction project, which item belongs in the Quality Management Plan as a control checkpoint?',o:['The advertising budget','Concrete cube testing at each construction phase','The site holiday schedule','The colour of site signage'],a:1,e:'Material testing such as concrete cube tests and phase inspections are quality-control checkpoints documented in the QMP.'},
+ {t:'process',q:'Which pairing of focus and orientation is correct?',o:['Quality Assurance focuses on the product and is reactive','Quality Assurance focuses on the process and is proactive','Quality Control focuses on the process and is proactive','Quality Control focuses on planning and is proactive'],a:1,e:'Quality Assurance focuses on the process and is proactive; Quality Control focuses on the product or output and is reactive.'},
+ {t:'theorists',q:'Who argued that approximately 85% of quality problems are caused by the system and are therefore management’s responsibility?',o:['Joseph Juran','W. Edwards Deming','Philip Crosby','Kaoru Ishikawa'],a:1,e:'Deming held that most quality problems are systemic, so management — not the individual worker — must fix the system.'},
+ {t:'theorists',q:'“Fitness for use” is whose definition of quality?',o:['Deming','Juran','Crosby','Ishikawa'],a:1,e:'Juran defined quality as fitness for use — the product or service must do what the user needs it to do.'},
+ {t:'theorists',q:'What are the three processes of Juran’s Quality Trilogy?',o:['Plan, Do, Check','Quality Planning, Quality Control, Quality Improvement','Define, Measure, Analyse','Prevention, Appraisal, Failure'],a:1,e:'Juran’s Trilogy comprises Quality Planning, Quality Control and Quality Improvement.'},
+ {t:'theorists',q:'Which guru is most associated with making quality tools accessible to all workers rather than only engineers?',o:['Deming','Crosby','Ishikawa','Juran'],a:2,e:'Ishikawa championed the democratisation of quality tools and Company-Wide Quality Control.'},
+ {t:'theorists',q:'Crosby’s first Absolute of quality management defines quality as:',o:['Goodness or excellence','Conformance to requirements','Fitness for use','Reduction of variation'],a:1,e:'Crosby’s first Absolute is that quality means conformance to requirements, not subjective goodness.'},
+ {t:'theorists',q:'In Crosby’s philosophy, how should quality be measured?',o:['By customer surveys only','By the Price of Non-conformance (PONC)','By the number of audits','By the defect tolerance'],a:1,e:'Crosby measured quality by the Price of Non-conformance — the cost of failure and lost opportunity.'},
+ {t:'theorists',q:'The PDCA cycle is also known by which other name?',o:['The Juran cycle','The Shewhart cycle','The Crosby cycle','The Pareto cycle'],a:1,e:'PDCA is the Deming or Shewhart cycle; it should not be attributed to Juran or Ishikawa.'},
+ {t:'theorists',q:'Which Deming point targets the practice of awarding business to the lowest bidder regardless of quality?',o:['Create constancy of purpose','End the practice of lowest-tender contracting','Drive out fear','Institute leadership'],a:1,e:'Deming urged organisations to stop choosing suppliers on price alone and to weigh quality.'},
+ {t:'theorists',q:'How are Ishikawa’s quality circles best described?',o:['Mandatory committees of senior engineers','Small voluntary groups of workers who solve quality problems in their own work area','External government inspection teams','Annual shareholder meetings'],a:1,e:'Quality circles are small (about 5 to 12), voluntary, shop-floor groups that use the 7QC tools to solve local problems.'},
+ {t:'theorists',q:'Variation that is inherent to the system and is management’s responsibility to reduce is called:',o:['Special-cause variation','Common-cause variation','Assignable variation','Random sampling error'],a:1,e:'Deming distinguished common-cause variation (inherent to the system) from special-cause variation (a specific identifiable event).'},
+ {t:'theorists',q:'A specific, identifiable event that a worker can often address produces which kind of variation?',o:['Common-cause variation','Special-cause variation','Tolerance variation','Systemic variation'],a:1,e:'Special-cause (assignable) variation comes from a specific event, unlike common-cause variation built into the system.'},
+ {t:'theorists',q:'Which guru introduced the “14 Points for Management”?',o:['Crosby','Deming','Juran','Ishikawa'],a:1,e:'Deming’s 14 Points form a programme for management-led quality transformation.'},
+ {t:'theorists',q:'Crosby’s performance standard rejects an “acceptable quality level” in favour of which standard?',o:['Six Sigma','Zero Defects','Fitness for use','Statistical control'],a:1,e:'Crosby’s performance standard is Zero Defects — the expectation that defects are unacceptable, not tolerable at some level.'},
+ {t:'theorists',q:'Which earlier principle did Juran apply to quality management, producing the idea of the “vital few”?',o:['The Pareto (80/20) principle','The normal distribution','The PDCA cycle','The bathtub curve'],a:0,e:'Juran applied Pareto’s 80/20 principle to quality, focusing effort on the vital few causes responsible for most problems.'},
+ {t:'theorists',q:'Company-Wide Quality Control, the idea that quality is every department’s responsibility, is associated with which guru?',o:['Deming','Crosby','Ishikawa','Juran'],a:2,e:'Ishikawa promoted Company-Wide Quality Control, extending responsibility for quality across all departments.'},
+ {t:'theorists',q:'Which guru’s philosophy is captured by the slogan “Quality is Free”?',o:['Deming','Juran','Crosby','Ishikawa'],a:2,e:'Crosby argued that quality is free because the cost of conformance is always less than the cost of non-conformance.'},
+ {t:'theorists',q:'What is the intended effect of Deming’s point “drive out fear”?',o:['To increase numerical quotas','To let workers report problems and suggest improvements without fear of punishment','To expand mass inspection','To reduce training'],a:1,e:'Driving out fear creates the psychological safety workers need to report defects and propose improvements.'},
+ {t:'theorists',q:'Which definition of quality best matches Deming’s core thinking?',o:['Conformance to requirements','Reduction of variation','Fitness for use','Company-wide engagement'],a:1,e:'Deming framed quality largely as the reduction of variation in processes.'},
+ {t:'coq',q:'Servicing equipment to prevent breakdowns during a project is an example of which quality cost?',o:['Prevention','Appraisal','Internal failure','External failure'],a:0,e:'Preventive maintenance stops defects and downtime from occurring, so it is a prevention cost.'},
+ {t:'coq',q:'Laboratory soil-compaction testing carried out during construction is which category of quality cost?',o:['Prevention','Appraisal','Internal failure','External failure'],a:1,e:'Testing to detect whether work meets specification is an appraisal cost.'},
+ {t:'coq',q:'Discarding a substandard concrete batch before it is poured is which category of quality cost?',o:['Prevention','Appraisal','Internal failure','External failure'],a:2,e:'Scrapping defective material caught before delivery is an internal failure cost.'},
+ {t:'coq',q:'Paying compensation for an injury caused by a quality failure after handover is which category of quality cost?',o:['Prevention','Appraisal','Internal failure','External failure'],a:3,e:'A defect that reaches the customer and causes harm produces external failure costs, the most damaging category.'},
+ {t:'coq',q:'The cost of conformance is made up of which two categories?',o:['Internal and external failure','Prevention and appraisal','Prevention and internal failure','Appraisal and external failure'],a:1,e:'Cost of conformance (doing it right) is the sum of prevention and appraisal costs.'},
+ {t:'coq',q:'The cost of non-conformance is made up of which two categories?',o:['Prevention and appraisal','Internal and external failure','Appraisal and internal failure','Prevention and external failure'],a:1,e:'Cost of non-conformance (doing it wrong) is the sum of internal and external failure costs.'},
+ {t:'coq',q:'According to the notes, failure costs in poorly managed projects typically represent what share of total quality cost?',o:['Under 10 percent','About 20 to 30 percent','About 60 to 80 percent','Exactly half'],a:2,e:'In weak systems failure costs dominate at 60 to 80 percent of total quality cost; world-class organisations push this below 10 percent.'},
+ {t:'coq',q:'Crosby’s claim that quality is free rests on which argument?',o:['Quality activities cost nothing','The cost of non-conformance always exceeds the cost of conformance','Inspection is cheaper than prevention','Donors fund all quality work'],a:1,e:'Crosby argued that preventing defects costs less than the rework, warranty and reputation losses of non-conformance.'},
+ {t:'coq',q:'Reviewing engineering drawings for errors before construction begins is which category of quality cost?',o:['Prevention','Appraisal','Internal failure','External failure'],a:0,e:'Design review that stops errors before work starts is a prevention cost.'},
+ {t:'coq',q:'Re-inspecting a wall after it has been rebuilt to correct a defect is which category of quality cost?',o:['Prevention','Appraisal','Internal failure','External failure'],a:2,e:'Re-inspection following rework on a defect caught before handover is an internal failure cost.'},
+ {t:'coq',q:'UNRA blacklisting a contractor after repeated quality failures illustrates which category of cost?',o:['Prevention','Appraisal','Internal failure','External failure'],a:3,e:'Lost future contracts and reputation damage are external failure costs.'},
+ {t:'coq',q:'Which of the following is a prevention cost?',o:['Final inspection of completed works','Supplier evaluation and qualification','Rework on site','Warranty repairs'],a:1,e:'Vetting and qualifying suppliers before award prevents defective inputs, so it is a prevention cost.'},
+ {t:'coq',q:'Calibrating survey instruments so that measurements are accurate is which category of quality cost?',o:['Prevention','Appraisal','Internal failure','External failure'],a:1,e:'Calibration supports accurate inspection and measurement, so it is an appraisal cost.'},
+ {t:'coq',q:'The total cost of quality is the sum of which costs?',o:['Prevention and appraisal only','Internal and external failure only','Prevention, appraisal, internal failure and external failure','Only the failure costs'],a:2,e:'Total cost of quality equals prevention plus appraisal plus internal failure plus external failure costs.'},
+ {t:'coq',q:'Which statement reflects the modern, Crosby-influenced view of the cost-of-quality curve?',o:['There is an optimal defect level above zero that should be accepted','Prevention investment keeps paying, so it should be pushed as high as feasible toward zero defects','Appraisal should replace prevention','Quality costs cannot be measured'],a:1,e:'The Zero-Defects view holds that preventing defects keeps yielding returns, so prevention should be maximised rather than settling for an optimal defect level.'},
+ {t:'coq',q:'A worked example shows prevention at only 9.5% of total quality cost while failure costs dominate. What does the analysis recommend?',o:['Cut prevention spending','Increase prevention investment to reduce the larger failure costs','Stop measuring quality','Accept the failure costs as unavoidable'],a:1,e:'Shifting investment toward prevention reduces the much larger failure costs and lowers total cost of quality.'},
+ {t:'coq',q:'Warranty claims and product recalls are examples of which quality cost?',o:['Prevention costs','Appraisal costs','Internal failure costs','External failure costs'],a:3,e:'Defects discovered after delivery, such as warranty claims and recalls, are external failure costs.'},
+ {t:'coq',q:'For a UCDA coffee project, training farmers in good processing practices is which category of quality cost?',o:['Prevention','Appraisal','Internal failure','External failure'],a:0,e:'Farmer training prevents defects in the coffee, so it is a prevention cost that protects the premium market.'},
+ {t:'service',q:'Which SERVQUAL dimension describes the ability to perform the promised service dependably and accurately?',o:['Assurance','Reliability','Tangibles','Empathy'],a:1,e:'Reliability is delivering the promised service dependably and accurately, for example results delivered within the promised time.'},
+ {t:'service',q:'Which SERVQUAL dimension covers the knowledge and courtesy of staff and their ability to inspire trust?',o:['Assurance','Responsiveness','Tangibles','Empathy'],a:0,e:'Assurance is the competence, courtesy and credibility of staff that inspires customer trust.'},
+ {t:'service',q:'Clean wards, functioning equipment and properly uniformed staff correspond to which SERVQUAL dimension?',o:['Reliability','Tangibles','Empathy','Responsiveness'],a:1,e:'Tangibles are the physical facilities, equipment and appearance of personnel.'},
+ {t:'service',q:'Nurses who respond quickly to patient calls and keep waiting times short demonstrate which SERVQUAL dimension?',o:['Reliability','Assurance','Responsiveness','Tangibles'],a:2,e:'Responsiveness is the willingness to help customers and provide prompt service.'},
+ {t:'service',q:'In the 5-Gap model, which gap occurs when service standards do not accurately reflect management’s understanding of customer expectations?',o:['Gap 1 (Knowledge gap)','Gap 2 (Standards gap)','Gap 3 (Delivery gap)','Gap 4 (Communications gap)'],a:1,e:'Gap 2, the standards gap, occurs when specifications fail to translate management’s understanding of expectations into proper standards.'},
+ {t:'service',q:'Staff who know the standard but cannot meet it because they are overloaded create which gap?',o:['Gap 1 (Knowledge gap)','Gap 2 (Standards gap)','Gap 3 (Delivery gap)','Gap 5 (Perception gap)'],a:2,e:'Gap 3, the delivery gap, is when actual delivery falls short of the specified standards, often due to workload or resources.'},
+ {t:'service',q:'Which gap is the key gap that the SERVQUAL instrument is primarily designed to measure?',o:['Gap 1','Gap 2','Gap 4','Gap 5'],a:3,e:'Gap 5, the perception gap between expected and perceived service, is the key measured gap and equals the sum of Gaps 1 to 4.'},
+ {t:'service',q:'Why was the SERVQUAL model developed specifically for services rather than goods?',o:['Because services are cheaper','Because services are intangible and variable, so quality must be judged by customer perception','Because services cannot be priced','Because services have no customers'],a:1,e:'Services are intangible and heterogeneous, so SERVQUAL measures quality from the customer’s perception rather than a technical specification.'},
+ {t:'service',q:'Which pair of characteristics correctly describes services?',o:['Tangible and storable','Inseparable and perishable','Standardised and inspectable','Durable and recallable'],a:1,e:'Services are inseparable (produced and consumed together) and perishable (cannot be stored), as well as intangible and heterogeneous.'},
+ {t:'service',q:'A clinic advertises “no waiting times” but patients routinely wait three hours. Which SERVQUAL gap does this create?',o:['Gap 1 (Knowledge gap)','Gap 2 (Standards gap)','Gap 3 (Delivery gap)','Gap 4 (Communications gap)'],a:3,e:'Gap 4, the communications gap, arises when external promises exceed what the service actually delivers.'},
+ {t:'service',q:'Involving beneficiaries in defining what “fit for purpose” means is best described as which determinant of service quality?',o:['Tangibles','Stakeholder involvement','Statistical sampling','Appraisal costing'],a:1,e:'Stakeholder involvement — engaging beneficiaries in design — is a determinant of service quality in the notes.'},
+ {t:'service',q:'According to the notes, who ultimately defines what quality means for a project?',o:['The contractor','The customer or beneficiary','The auditor','The supplier'],a:1,e:'Quality is judged by fitness for the user’s needs, so the customer or beneficiary ultimately defines it.'},
+ {t:'service',q:'Which people-engagement lever gives workers the authority to stop a process when quality is at risk?',o:['Numerical quotas','Empowerment','Mass inspection','Lowest-tender contracting'],a:1,e:'Empowerment gives workers the authority to halt a process when quality is threatened.'},
+ {t:'service',q:'Which stakeholder group is responsible for setting and enforcing national standards on a Ugandan government project?',o:['Donors','Regulators such as UNBS','Contractors','End users'],a:1,e:'Regulators such as UNBS set and enforce standards; each stakeholder group has a distinct quality role.'},
+ {t:'service',q:'Why does service quality place more emphasis on staff training and attitude than goods quality does?',o:['Because services are cheaper to produce','Because the service is delivered by people and is judged on the interaction itself','Because services are always automated','Because goods have no quality standards'],a:1,e:'In services the service is the person delivering it, so staff competence and attitude directly shape perceived quality.'},
+ {t:'service',q:'Managing client expectations through honest, accurate communication primarily helps close which gap?',o:['Gap 1','Gap 2','Gap 3','Gap 4'],a:3,e:'Honest communication prevents promises that exceed delivery, closing Gap 4, the communications gap.'},
+ {t:'service',q:'Maintaining approved-supplier lists and long-term partnerships rather than always switching to the lowest bidder is part of:',o:['Appraisal costing','Relationship management for quality','Statistical sampling','Histogram analysis'],a:1,e:'Managing supplier relationships through approved lists and partnerships protects the quality of inputs.'},
+ {t:'service',q:'In the SERVQUAL acronym RATER, what does the letter E stand for?',o:['Efficiency','Empathy','Enforcement','Evaluation'],a:1,e:'RATER stands for Reliability, Assurance, Tangibles, Empathy and Responsiveness; E is Empathy, the caring, individualised attention given to customers.'},
+ /* ===== EXPANDED BANK 2 — further full-sentence questions, scope 2020–2026 ===== */
+ {t:'tools',q:'Which tool would you use to monitor daily concrete-strength readings on a road project over time and flag any reading that is out of control?',o:['Histogram','Control chart','Check sheet','Scatter diagram'],a:1,e:'A control chart tracks a measurement over time against the UCL and LCL and flags points outside the limits for investigation.'},
+ {t:'tools',q:'A team has many possible causes for low MBA completion rates at a university and wants to organise them by category. Which tool fits best?',o:['Pareto chart','Fishbone (cause-and-effect) diagram','Control chart','Histogram'],a:1,e:'The fishbone diagram organises possible causes under categories such as the 6Ms around a single problem.'},
+ {t:'tools',q:'What does the cumulative line on a Pareto chart show?',o:['The individual frequency of each cause','The running total percentage as causes are added from largest to smallest','The standard deviation','The control limits'],a:1,e:'The cumulative line is the running total percentage; where it crosses the 80% mark identifies the vital few.'},
+ {t:'tools',q:'In the medical-service flowchart example, what does a diamond shape represent?',o:['The start of the process','An action step','A decision point with a yes or no answer','A document produced'],a:2,e:'A diamond denotes a decision (yes/no) point in a flowchart.'},
+ {t:'tools',q:'What is plotted on the bars of a Pareto chart?',o:['The cumulative percentage','The individual frequency or percentage of each cause','The process mean','The number of classes'],a:1,e:'The bars show each cause’s individual frequency or percentage, sorted from highest to lowest.'},
+ {t:'tools',q:'A weekly check sheet at a construction site tallies cracks, poor joints and wrong-specification defects. What is its main benefit?',o:['It eliminates the need for any other tool','It provides systematic, real-time, low-effort data collection','It guarantees zero defects','It replaces the control chart'],a:1,e:'A check sheet gives structured, real-time, low-effort data collection that then feeds the Pareto chart and histogram.'},
+ {t:'tools',q:'Which statement best captures the 80/20 principle behind the Pareto chart?',o:['Every cause contributes equally to the problem','A small number of causes account for most of the effect','Eighty causes produce twenty problems','Twenty per cent of the budget fixes everything'],a:1,e:'The Pareto principle holds that roughly 80% of the effect comes from about 20% of the causes — the vital few.'},
+ {t:'tools',q:'A quality manager wants to display how a set of package weights is distributed across size ranges to find the most common range. Which tool is best?',o:['Scatter diagram','Histogram','Flowchart','Control chart'],a:1,e:'A histogram groups continuous data into class intervals and reveals the modal (most common) range.'},
+ {t:'tools',q:'Which tool would best test the hypothesis that longer working hours are associated with more workplace accidents?',o:['Check sheet','Scatter diagram','Fishbone diagram','Flowchart'],a:1,e:'A scatter diagram plots the two variables to reveal whether a correlation exists.'},
+ {t:'tools',q:'On a fishbone diagram analysing low MBA completion rates, “inadequate reading materials” would sit under which 6M category?',o:['Man','Material','Measurement','Mother Nature'],a:1,e:'Reading materials are inputs, so they fall under the Material category of the 6Ms.'},
+ {t:'process',q:'Which output documents how quality will be measured, who is responsible and which standards apply?',o:['The risk register','The Quality Management Plan','The procurement plan','The site diary'],a:1,e:'The Quality Management Plan documents standards, metrics, roles and the quality activities for the project.'},
+ {t:'process',q:'Preferring to “build quality in” rather than “inspect it out” reflects a preference for:',o:['Detection over prevention','Prevention over inspection','Sampling over auditing','Reaction over planning'],a:1,e:'Building quality in is prevention, which the notes present as preferable to catching defects by inspection.'},
+ {t:'process',q:'Auditing whether training is being delivered in line with the approved training plan is an example of:',o:['Quality Control','Quality Assurance','Quality Planning','Cost accounting'],a:1,e:'Auditing the process against the plan is a Quality Assurance activity.'},
+ {t:'process',q:'Testing participants’ knowledge before and after a training course to measure the learning gain is an example of:',o:['Quality Planning','Quality Assurance','Quality Control','Benchmarking'],a:2,e:'Measuring the output (the learning achieved) against a target is Quality Control.'},
+ {t:'process',q:'A cost-benefit analysis comparing the cost of quality activities with the cost of non-conformance is performed during which process?',o:['Quality Planning','Quality Assurance','Quality Control','Quality recovery'],a:0,e:'Cost-benefit analysis is a quality-planning technique used to decide how much to invest in quality.'},
+ {t:'process',q:'Which statement about ISO 9001 is correct?',o:['It specifies the exact technical dimensions a product must have','It specifies how an organisation should manage quality, not the product’s technical specification','It is issued only by UNBS','It replaces the need for a Quality Management Plan'],a:1,e:'ISO 9001 is a management-system standard about how quality is managed; product specifications come from bodies such as UNBS.'},
+ {t:'process',q:'A site engineer holding daily quality briefings to shape the team’s habits is mainly fulfilling which project-manager quality role?',o:['Conducting statistical sampling','Building a quality-conscious team culture','Writing the procurement plan','Calculating the cost of quality'],a:1,e:'Communicating quality and shaping team culture is part of the project manager’s quality role.'},
+ {t:'process',q:'Why is cost often seen as a bottleneck to quality in Uganda’s public sector?',o:['Budgets are unlimited','Quality activities compete with core delivery within fixed budgets','Quality is always free','Donors insist on extra quality spending'],a:1,e:'Fixed public budgets mean quality activities compete with core delivery, so cost is perceived as a barrier.'},
+ {t:'process',q:'In PDCA, comparing the measured results against the planned objective is which step?',o:['Plan','Do','Check','Act'],a:2,e:'The Check step measures results against the planned objective before deciding whether to standardise.'},
+ {t:'process',q:'Which ordering reflects building quality in from the start?',o:['Inspect the output, then plan quality, then audit','Plan quality, assure the process, then control the output','Control the output, then assure, then plan','Audit, then inspect, then plan'],a:1,e:'Quality is planned first, assured through the process during execution, and controlled at the output.'},
+ {t:'theorists',q:'Which guru’s ten steps to quality improvement include “keep score” and “maintain momentum by making annual improvement part of the regular system”?',o:['Deming','Juran','Crosby','Ishikawa'],a:1,e:'These are from Juran’s ten steps to quality improvement.'},
+ {t:'theorists',q:'Crosby’s 14 Steps to Quality Improvement begin with which step?',o:['Zero Defects Day','Management commitment','Recognition','Error cause removal'],a:1,e:'Crosby’s first step is management commitment, mirroring the gurus’ shared emphasis on leadership.'},
+ {t:'theorists',q:'Which concept describes each step in a process being the “customer” of the previous step?',o:['Zero Defects','Internal customers','Common-cause variation','Acceptance sampling'],a:1,e:'Ishikawa promoted the idea of internal customers, where each process step serves the next.'},
+ {t:'theorists',q:'Deming’s System of Profound Knowledge includes appreciation of a system, knowledge of variation, theory of knowledge and which fourth element?',o:['Psychology','Accounting','Marketing','Procurement'],a:0,e:'The fourth element is psychology — understanding people and motivation.'},
+ {t:'theorists',q:'In Juran’s Trilogy, raising performance to new, unprecedented levels is which process?',o:['Quality Planning','Quality Control','Quality Improvement','Quality Assurance'],a:2,e:'Quality Improvement is the Trilogy process that lifts performance to new levels.'},
+ {t:'theorists',q:'Applying Deming to Uganda, which body is expected to enforce quality criteria rather than awarding contracts on price alone?',o:['UNBS','PPDA','NCHE','ICO'],a:1,e:'The notes link Deming’s “end lowest-tender” point to PPDA enforcing quality criteria in procurement.'},
+ {t:'theorists',q:'Which guru argued that supervisors should help workers do a better job rather than merely police them?',o:['Deming (institute leadership)','Crosby (zero defects)','Juran (fitness for use)','Ishikawa (quality circles)'],a:0,e:'Deming’s “institute leadership” point holds that supervisors should help, not police, workers.'},
+ {t:'theorists',q:'After analysing a problem, to whom do Ishikawa’s quality circles typically present their proposed solution?',o:['External auditors','Management','Customers directly','The regulator'],a:1,e:'Quality circles analyse a problem and present their recommended solution to management for implementation.'},
+ {t:'theorists',q:'Which best captures Juran’s view of inspection?',o:['It should be the main quality activity','It is necessary but limited','It is never required','It is the same as prevention'],a:1,e:'Juran saw inspection as necessary but limited, favouring planning and improvement.'},
+ {t:'theorists',q:'Crosby would most strongly reject which idea?',o:['Prevention','Management commitment','An “acceptable quality level” that tolerates some defects','Measuring the cost of quality'],a:2,e:'Crosby rejected the acceptable quality level because it implicitly accepts defects; his standard is Zero Defects.'},
+ {t:'coq',q:'For a UCDA coffee project, rejecting and re-drying sub-standard wet coffee before sale is which category of quality cost?',o:['Prevention','Appraisal','Internal failure','External failure'],a:2,e:'Rework such as re-drying defective coffee caught before sale is an internal failure cost.'},
+ {t:'coq',q:'For a UCDA coffee project, penalty clauses in export contracts triggered by non-compliant coffee are which category of cost?',o:['Prevention','Appraisal','Internal failure','External failure'],a:3,e:'Penalties incurred after the coffee reaches the buyer are external failure costs.'},
+ {t:'coq',q:'Moisture-content testing of dried coffee beans before export is which category of quality cost?',o:['Prevention','Appraisal','Internal failure','External failure'],a:1,e:'Testing to detect whether the beans meet specification before delivery is an appraisal cost.'},
+ {t:'coq',q:'Developing quality guidelines and farmer manuals for a coffee project is which category of quality cost?',o:['Prevention','Appraisal','Internal failure','External failure'],a:0,e:'Guidance that stops defects from occurring is a prevention cost.'},
+ {t:'coq',q:'The Karuma Dam delays, which cost Uganda billions, best illustrate which point about the cost of quality?',o:['Prevention is wasteful','Failure costs can dwarf the cost of preventing them','Appraisal is the largest cost','Quality cannot be measured'],a:1,e:'A fraction of those losses spent on quality planning could have prevented the overruns — failure costs can dwarf prevention.'},
+ {t:'coq',q:'Which statement about appraisal costs is correct?',o:['They prevent defects from occurring','They detect defects but do not prevent them','They only arise after delivery','They are always larger than failure costs'],a:1,e:'Appraisal detects defects through inspection and testing but does not stop them from happening.'},
+ {t:'coq',q:'Building quality costs into a project budget as a line item, typically 5 to 15 per cent of project value, is a way to:',o:['Hide the cost of quality','Overcome the cost barrier to quality','Avoid quality planning','Eliminate appraisal'],a:1,e:'Budgeting quality explicitly is one recommended way to overcome the perception that quality is unaffordable.'},
+ {t:'coq',q:'What is the relationship between prevention investment and failure costs?',o:['They rise together','They are inversely related — more prevention reduces failure costs','They are unrelated','Failure costs rise with prevention'],a:1,e:'There is an inverse relationship: investing in prevention reduces the much larger failure costs.'},
+ {t:'coq',q:'Which pair are both costs of non-conformance?',o:['Training and inspection','Rework and warranty claims','Design review and calibration','Supplier evaluation and testing'],a:1,e:'Rework (internal failure) and warranty claims (external failure) are both costs of non-conformance.'},
+ {t:'coq',q:'According to Crosby’s reasoning, every shilling spent on prevention typically:',o:['Is wasted','Saves several shillings in failure costs','Adds to failure costs','Has no measurable effect'],a:1,e:'Prevention spending typically saves multiple times its value in avoided failure costs.'},
+ {t:'service',q:'In a community water-supply project, understanding each village’s specific concerns rather than treating all villages alike reflects which SERVQUAL dimension?',o:['Reliability','Empathy','Tangibles','Assurance'],a:1,e:'Empathy is individualised, caring attention to each customer’s particular concerns.'},
+ {t:'service',q:'Measuring how quickly a project team resolves community complaints assesses which SERVQUAL dimension?',o:['Reliability','Responsiveness','Tangibles','Assurance'],a:1,e:'Complaint-resolution time measures Responsiveness — the willingness to help promptly.'},
+ {t:'service',q:'What is the first step in applying the SERVQUAL model to a project?',o:['Survey clients on their perceptions after delivery','Survey clients on their expectations before the project begins','Calculate the cost of quality','Draw a control chart'],a:1,e:'You first capture client expectations, then compare them with perceptions after delivery to find the gap.'},
+ {t:'service',q:'Conducting community needs assessments before designing a health service primarily helps close which gap?',o:['Gap 1 (Knowledge gap)','Gap 3 (Delivery gap)','Gap 4 (Communications gap)','Gap 5 (Perception gap)'],a:0,e:'Understanding what customers actually expect closes Gap 1, the knowledge gap.'},
+ {t:'service',q:'A negative SERVQUAL gap score for a dimension indicates:',o:['The service exceeded expectations','A quality-failure area that needs corrective action','That the dimension can be ignored','That expectations were too low'],a:1,e:'A negative gap means perceived service fell short of expectations, signalling an area needing corrective action.'},
+ {t:'service',q:'Which characteristic of services does “heterogeneity” describe?',o:['Services cannot be stored','Service quality varies because people deliver it','Services are produced and consumed together','Services are intangible'],a:1,e:'Heterogeneity means services vary because human delivery is inherently variable.'},
+ {t:'service',q:'Linking quality metrics to individual staff appraisals is which people-engagement strategy?',o:['Performance management','Acceptance sampling','Benchmarking','Statistical control'],a:0,e:'Tying quality metrics to appraisals is performance management, a people-engagement lever.'},
+ {t:'service',q:'Including quality requirements and incentive clauses in a contract, with joint quality reviews, is an example of:',o:['Appraisal costing','Relationship management with contractors','Histogram analysis','Gap 2 closure'],a:1,e:'Managing the contractor relationship through clear requirements, incentives and joint reviews supports quality.'},
+ {t:'service',q:'According to the notes, in a service the service essentially IS:',o:['The building it is delivered in','The person delivering it','The price charged','The marketing brochure'],a:1,e:'In services the customer’s experience is shaped by the person delivering it, so people are central to quality.'},
+ {t:'service',q:'Which stakeholder group typically validates delivery by testing a completed water point and its water quality?',o:['Donors','The end users or community','The regulator','The contractor'],a:1,e:'End users or the community validate fitness for purpose by testing the completed facility.'},
+ /* ===== ENRICHMENT BANK — from lecture series + PMBOK (original wording) ===== */
+ {t:'tools',q:'Comparing your process directly against a direct market rival is which type of benchmarking?',o:['Internal','Competitive','Functional','Generic'],a:1,e:'Competitive benchmarking compares performance directly against a market rival.'},
+ {t:'tools',q:'Comparing a process against a non-competitor renowned for excellence at that process is which type of benchmarking?',o:['Competitive','Functional','Internal','None of these'],a:1,e:'Functional benchmarking compares a process against a non-competitor that excels at it.'},
+ {t:'tools',q:'In a Cost-Benefit Analysis, how is the payback period calculated?',o:['Total benefits minus total costs','Total Costs divided by Total Annual Benefits','Annual benefits times the number of years','NPV divided by total cost'],a:1,e:'Payback period = Total Costs ÷ Total Annual Benefits; the shorter it is, the stronger the business case.'},
+ {t:'tools',q:'A positive Net Present Value (NPV) for a quality investment indicates that:',o:['The project destroys value','The project creates value','Costs exceed benefits','The payback period is infinite'],a:1,e:'A positive NPV means discounted benefits exceed discounted costs, so the project creates value.'},
+ {t:'tools',q:'What is the main purpose of applying the “5 Whys” technique to a fishbone branch?',o:['To count defects','To drill from a symptom down to an actionable root cause','To draw the chart faster','To rank causes by frequency'],a:1,e:'Asking “why?” repeatedly traces a symptom back to the actionable root cause.'},
+ {t:'tools',q:'An attribute control chart is used when the data is:',o:['Measured on a continuous scale','Counted as pass/fail or go/no-go','Always normally distributed','Collected only once'],a:1,e:'Attribute charts use counted (pass/fail) data; variable charts use measured data.'},
+ {t:'tools',q:'Which pair of control charts is used together to monitor a measurable (variable) characteristic?',o:['p and c charts','X-bar and R charts','Pareto and histogram','Run and scatter charts'],a:1,e:'The X-bar chart tracks the process mean and the R chart tracks the range (spread); they are used as a pair.'},
+ {t:'tools',q:'Who developed the control chart, and where?',o:['Deming, in Japan','Walter Shewhart, at Bell Telephone Laboratories in the 1920s','Juran, at General Motors','Ishikawa, in the 1960s'],a:1,e:'Walter Shewhart invented the control chart at Bell Labs in the 1920s.'},
+ {t:'tools',q:'On a control chart, the band of plus or minus three standard deviations from the mean contains approximately what proportion of data in a normal distribution?',o:['68%','95%','99.7%','100%'],a:2,e:'About 99.7% of values fall within ±3σ, so a point outside the limits is a genuine signal.'},
+ {t:'tools',q:'In the 4M fishbone framework, the four principal cause categories are:',o:['Man, Method, Materials, Machines','Mean, Median, Mode, Measurement','Money, Market, Method, Material','Man, Money, Machine, Market'],a:0,e:'The 4Ms are Man, Method, Materials and Machines (adding Measurement and Mother Nature gives the 6Ms).'},
+ {t:'process',q:'Which is an output of the PMBOK Quality Planning process?',o:['Quality audits','The Quality Management Plan, quality metrics and checklists','Acceptance decisions','Completed control charts'],a:1,e:'Planning produces the QMP, quality metrics and checklists, plus plan updates.'},
+ {t:'process',q:'Which is the best measurable quality standard for the requirement “the road should be durable”?',o:['The road should be of good quality','The road should last at least 10 years under normal traffic conditions','The road should look attractive','The road should be affordable'],a:1,e:'Vague requirements become accountable only as measurable, verifiable standards (e.g., ≥10-year service life).'},
+ {t:'process',q:'“Road width = 8 metres; asphalt thickness = 5 cm” is an example of:',o:['A risk register entry','An operational definition','A benchmarking target','A control limit'],a:1,e:'An operational definition states exactly what is measured, how, and the acceptable level — removing ambiguity.'},
+ {t:'process',q:'What is the purpose of Design of Experiments (DOE) in quality planning?',o:['To audit suppliers','To determine which factors most influence quality','To write the project charter','To process complaints'],a:1,e:'DOE statistically identifies which factors (e.g., compaction methods) most affect quality.'},
+ {t:'process',q:'“The water system should serve 5,000 people daily” is which type of stakeholder requirement?',o:['Functional','Technical','Performance','Regulatory'],a:2,e:'A performance requirement specifies the expected level of performance.'},
+ {t:'process',q:'In Quality Assurance, process analysis typically relies on which root-cause techniques?',o:['Control charts and sampling','Fishbone diagrams and the 5 Whys','NPV and payback','CSAT and NPS'],a:1,e:'Process analysis applies root-cause tools such as the fishbone diagram and the 5 Whys.'},
+ {t:'process',q:'A review held at a major project milestone to decide whether to proceed to the next phase is a:',o:['Peer review','Stage-gate review','Documentation review','Mystery shop'],a:1,e:'Stage-gate reviews occur at milestones to determine readiness to proceed.'},
+ {t:'process',q:'Which quality-control tool uses historical data to forecast future defects, cost or schedule problems?',o:['Trend analysis','Check sheet','Fishbone diagram','Benchmarking'],a:0,e:'Trend analysis uses historical data to predict future performance and problems.'},
+ {t:'process',q:'In quality planning, “SMART” objectives are:',o:['Simple, Modern, Accurate, Real, Tested','Specific, Measurable, Achievable, Relevant, Time-bound','Strategic, Major, Audited, Reported, Tracked','Standardised, Measured, Approved, Recorded, Timed'],a:1,e:'SMART = Specific, Measurable, Achievable, Relevant, Time-bound.'},
+ {t:'theorists',q:'The Code of Hammurabi, which held builders personally accountable for collapsed houses, is an early example of quality understood as:',o:['Statistical process control','Responsibility, accountability and protection of the customer','Total Quality Management','Six Sigma'],a:1,e:'Earliest documented quality control framed quality as responsibility, accountability and reliability.'},
+ {t:'theorists',q:'Which sequence correctly orders the eras of quality management?',o:['TQM, Inspection, Control, Assurance, Strategic','Inspection, Quality Control, Quality Assurance, TQM, Strategic Quality Management','Assurance, Inspection, TQM, Control, Strategic','Control, Inspection, Assurance, Strategic, TQM'],a:1,e:'The eras run Inspection → Quality Control → Quality Assurance → TQM → Strategic Quality Management.'},
+ {t:'theorists',q:'In Deming’s “chain reaction”, improving quality leads first to:',o:['Higher prices','Lower costs through less rework and fewer delays','More inspection','Slower production'],a:1,e:'Improve quality → costs fall (less rework/delays) → productivity rises → capture the market → stay in business.'},
+ {t:'theorists',q:'Armand Feigenbaum is best known for which contribution?',o:['The fishbone diagram','Total Quality Control and “make it right the first time”','Zero Defects','The control chart'],a:1,e:'Feigenbaum coined Total Quality Control and stressed making it right the first time.'},
+ {t:'theorists',q:'In which year was the Deming Prize for Quality instituted in Japan?',o:['1920','1950','1987','1991'],a:1,e:'Japan instituted the Deming Prize in 1950, while Deming was still little known in the USA.'},
+ {t:'theorists',q:'In which year was the ISO 9000 series first published?',o:['1950','1979','1987','2000'],a:2,e:'ISO 9000 first appeared in 1987.'},
+ {t:'theorists',q:'The European Foundation for Quality Management (EFQM) created the European Quality Award in:',o:['1950','1987','1991','2015'],a:2,e:'EFQM created the European Quality Award in 1991.'},
+ {t:'theorists',q:'The “Hawthorne effect” (Mayo, 1927–1932) demonstrated that:',o:['Brighter lighting always raises output','Involving workers in studies or decisions raises productivity','Numerical quotas improve quality','Inspection prevents defects'],a:1,e:'Productivity rose whenever workers were involved or observed — participation matters.'},
+ {t:'theorists',q:'According to McGregor, a “Theory Y” leader assumes that workers:',o:['Dislike work and try to avoid it','Want to do a good job and will help solve problems','Need constant punishment','Cannot be trusted with decisions'],a:1,e:'Theory Y holds that workers want to do good work and will participate in problem-solving.'},
+ {t:'theorists',q:'Modern statistical quality control was pioneered in the 1920s by:',o:['Toyota','Bell Telephone Laboratories','PMI','ISO'],a:1,e:'Bell Labs developed statistical QC, sampling and process monitoring in the 1920s.'},
+ {t:'coq',q:'In the worked road-project Cost-of-Quality example, which category was the largest?',o:['Prevention','Appraisal','Internal failure','External failure'],a:3,e:'External failure (repairs after defects, UGX 150M) was the largest at ~47% of total CoQ.'},
+ {t:'coq',q:'In that worked example, non-conformance costs were roughly how many times the conformance costs?',o:['About equal','About 2.6 times larger','About half','About ten times larger'],a:1,e:'Conformance 90M vs non-conformance 230M — about 2.6 times larger.'},
+ {t:'coq',q:'A service-level-agreement (SLA) penalty paid to a client is which category of quality cost?',o:['Prevention','Appraisal','Internal failure','External failure'],a:3,e:'An SLA penalty arises after delivery, so it is an external failure cost.'},
+ {t:'coq',q:'The “iceberg” or hidden costs of poor quality include:',o:['Inspection and testing','Lost customers, lost future contracts and reputation damage','Training and planning','Instrument calibration'],a:1,e:'Hidden costs (reputation, lost business, management fire-fighting) are real but rarely measured, so reported CoQ understates the true cost.'},
+ {t:'coq',q:'Quality costs are commonly budgeted as roughly what share of project value?',o:['Under 1%','5 to 15%','About 50%','There is no typical range'],a:1,e:'Budgeting quality as a 5–15% line item protects prevention spend from being cut first.'},
+ {t:'coq',q:'Over-investing in appraisal while starving prevention tends to produce:',o:['A defect-free process','An expensive “catch-it-later” quality system','Lower total cost of quality','Zero failure costs'],a:1,e:'Appraisal finds defects but does not stop them; without prevention you keep paying to catch and rework.'},
+ {t:'coq',q:'Conducting design reviews and supplier evaluations before work begins are examples of:',o:['Appraisal costs','Prevention costs','Internal failure costs','External failure costs'],a:1,e:'They stop defects from occurring, so they are prevention costs.'},
+ {t:'coq',q:'The cost-of-quality identity is best written as:',o:['Prevention minus failure','Cost of Conformance plus Cost of Non-conformance','Appraisal times failure','Internal plus prevention only'],a:1,e:'CoQ = Cost of Conformance (Prevention + Appraisal) + Cost of Non-conformance (Internal + External failure).'},
+ {t:'service',q:'In the IHVP service characteristics, “perishability” means that services:',o:['Cannot be touched','Vary by provider','Cannot be stored for later use','Are produced and consumed together'],a:2,e:'Perishability: unused service capacity (e.g., an empty hotel room tonight) is lost forever.'},
+ {t:'service',q:'In the SERVQUAL model, the service-quality score for a dimension is calculated as:',o:['Expectation minus Perception','Perception minus Expectation','Perception plus Expectation','Expectation divided by Perception'],a:1,e:'Score = Perception − Expectation; a negative score signals a gap.'},
+ {t:'service',q:'The 5-Gap service-quality model is credited to:',o:['Deming and Juran','Parasuraman, Zeithaml and Berry (1985)','Crosby and Ishikawa','Kotler and Keller'],a:1,e:'Parasuraman, Zeithaml & Berry developed the gap model (1985) and SERVQUAL (1988).'},
+ {t:'service',q:'When customer expectations are not translated into clear, documented service standards, which gap is open?',o:['Gap 1 (Knowledge)','Gap 2 (Standards)','Gap 3 (Delivery)','Gap 4 (Communications)'],a:1,e:'Gap 2, the standards gap, occurs when expectations are not converted into written standards.'},
+ {t:'service',q:'The Net Promoter Score (NPS) is calculated as:',o:['The average of all ratings','Percentage of Promoters minus percentage of Detractors','Total complaints divided by customers','Perception minus expectation'],a:1,e:'NPS = %Promoters − %Detractors, based on the “would you recommend us?” question (0–10).'},
+ {t:'service',q:'Which tool asks customers to rate an experience 1–5 immediately after an interaction?',o:['Net Promoter Score','CSAT (Customer Satisfaction Score)','Mystery shopping','Focus group'],a:1,e:'CSAT captures fast, touchpoint-level satisfaction right after the interaction.'},
+ {t:'service',q:'Trained researchers posing as ordinary customers to evaluate service objectively is called:',o:['A focus group','Mystery shopping','An SLA dashboard','A suggestion box'],a:1,e:'Mystery shopping gives objective, unbiased observation of real service delivery.'},
+ {t:'service',q:'In the Lean “DOWNTIME” wastes, patients queuing three hours for a ten-minute consultation is an example of:',o:['Defects','Waiting','Inventory','Motion'],a:1,e:'Waiting — idle time that adds no value for the customer — is a Lean waste.'},
+ {t:'service',q:'The Donabedian model assesses healthcare quality across which three elements?',o:['Plan, Do, Check','Structure, Process, Outcome','People, Process, Product','Prevention, Appraisal, Failure'],a:1,e:'Donabedian: Structure → Process → Outcome.'},
+ {t:'service',q:'In NGO and development work, the quality framework “MEAL” stands for:',o:['Monitoring, Evaluation, Accountability and Learning','Money, Effort, Activity, Logistics','Management, Ethics, Audit, Leadership','Measure, Estimate, Apply, Lead'],a:0,e:'MEAL = Monitoring, Evaluation, Accountability and Learning.'},
+ {t:'service',q:'A quality circle (Ishikawa) is typically a voluntary group of how many workers from the same work area?',o:['1 to 3','5 to 12','20 to 30','50 or more'],a:1,e:'Quality circles are small voluntary groups of about 5–12 from the same work area meeting roughly weekly.'},
+ {t:'service',q:'How do “recognition” and “reward” differ in managing people for quality?',o:['They are identical','Recognition is non-monetary acknowledgement of good performance; reward is a benefit (often monetary) for work done','Reward is only ever verbal','Recognition always involves cash'],a:1,e:'Recognition publicly acknowledges performance (non-monetary); reward confers a benefit, monetary or non-monetary.'},
+ {t:'service',q:'The observation that “for every customer who complains, about 26 stay silent and simply leave” implies that organisations should:',o:['Ignore complaints','Measure satisfaction systematically rather than rely on complaints alone','Assume most customers are satisfied','Stop running surveys'],a:1,e:'Silent dissatisfied customers mean you must actively measure satisfaction (CSAT, NPS, mystery shopping), not wait for complaints.'}
+];
+
+/* ---- FLASHCARDS ---- */
+const FLASH=[
+ {t:'tools',f:'Pareto Chart (80/20)',b:'Bars (individual %) + cumulative line. Sort causes high→low, compute % and cumulative %, mark the 80% line. Causes left of it = the “vital few” that solve ~80% of the problem.'},
+ {t:'tools',f:'Fishbone / Ishikawa — the 6Ms',b:'Man, Machine, Method, Material, Measurement, Mother Nature (Environment). Fish-head = problem; big bones = 6M categories; small bones = specific causes.'},
+ {t:'tools',f:'Control Chart limits',b:'UCL = x̄ + 3σ · Centre = mean (x̄) · LCL = x̄ − 3σ. Points outside limits = special/assignable cause. 7+ points one side = a “run”.'},
+ {t:'tools',f:'Flowchart symbols',b:'Oval = start/end · Rectangle = process step · Diamond = decision (Yes/No) · Arrow = flow · wavy-bottom rectangle = document. Reveals bottlenecks and unclear decisions.'},
+ {t:'tools',f:'Check Sheet',b:'Pre-formatted tally form for real-time data collection by category. Use it FIRST, then feed the counts into a Pareto chart or histogram.'},
+ {t:'tools',f:'Histogram',b:'Bar chart of CONTINUOUS data grouped into class intervals (bars touch). Classes ≈ √n; width ≈ range ÷ classes. Reveals centre, spread and shape of variation.'},
+ {t:'tools',f:'Scatter Diagram',b:'Plots two variables (X,Y). Upward cluster = strong positive correlation; downward = negative; random = none; curve = curvilinear. Tests cause-effect hypotheses.'},
+ {t:'tools',f:'DMAIC (Six Sigma)',b:'Define → Measure → Analyse → Improve → Control. Target = 3.4 DPMO (Defects Per Million Opportunities).'},
+ {t:'tools',f:'QFD / House of Quality',b:'Translates customer requirements (WHATs) into technical design features (HOWs) via a matrix.'},
+ {t:'tools',f:'Statistical / Acceptance Sampling',b:'Inspect a representative random sample to accept/reject the whole batch — used when 100% inspection is too costly or destructive.'},
+ {t:'tools',f:'Benchmarking',b:'Comparing performance against best-in-class organisations (internal, competitive, functional, generic). Identify gap → adapt → implement.'},
+ {t:'process',f:'Quality Planning',b:'Identify relevant standards and HOW to satisfy them — before execution. Output = Quality Management Plan. Proactive.'},
+ {t:'process',f:'Quality Assurance (QA)',b:'Auditing PROCESSES to ensure correct procedures are followed. Question: “Are we doing it right?” Proactive. Tools: audits, process analysis, benchmarking.'},
+ {t:'process',f:'Quality Control (QC)',b:'Monitoring/inspecting the PRODUCT/output vs standards. Question: “Did we do it right?” Reactive. Tools: control charts, inspection, sampling, Pareto.'},
+ {t:'process',f:'Quality Management Plan (QMP)',b:'Documents standards, objectives/metrics, roles, QA & QC activities, acceptance criteria, non-conformance procedures, improvement mechanisms. Aim for 8+ components in the exam.'},
+ {t:'process',f:'PDCA ↔ QM Process',b:'PLAN→Quality Planning · DO→Quality Assurance · CHECK→Quality Control · ACT→Continuous improvement (feeds back to planning).'},
+ {t:'process',f:'Tolerance vs Control limits',b:'Tolerance = acceptable range of variation set by the spec (e.g., ±5%). Control limits = statistically derived (mean ±3σ). They are NOT the same thing.'},
+ {t:'process',f:'ISO 9001 vs UNBS',b:'ISO 9001 = process/management-system standard (HOW you manage quality; 7 principles). UNBS = product/specification standard (WHAT the product must achieve). Use both.'},
+ {t:'theorists',f:'Deming — core idea',b:'14 Points + PDCA. 85% of quality problems are systemic = management’s responsibility. Drive out fear; end lowest-tender; build quality in, don’t inspect it in.'},
+ {t:'theorists',f:'Juran — Quality Trilogy',b:'Quality Planning · Quality Control · Quality Improvement. Quality = “fitness for use”. Applied Pareto’s “vital few”. 10 steps to improvement.'},
+ {t:'theorists',f:'Crosby — 4 Absolutes',b:'1) Quality = conformance to requirements · 2) System = prevention · 3) Standard = Zero Defects · 4) Measure = Price of Non-conformance (PONC). “Quality is Free”.'},
+ {t:'theorists',f:'Ishikawa — contributions',b:'Fishbone diagram, Quality Circles, Company-Wide Quality Control (CWQC), democratisation of quality tools, internal-customer concept.'},
+ {t:'theorists',f:'Common vs Special cause (Deming)',b:'Common cause = inherent system variation (management reduces it). Special cause = specific identifiable event (workers can address).'},
+ {t:'theorists',f:'Guru quality definitions',b:'Deming = reduce variation · Juran = fitness for use · Crosby = conformance to requirements · Ishikawa = company-wide engagement.'},
+ {t:'coq',f:'PAF Model',b:'Cost of Conformance = Prevention + Appraisal. Cost of Non-conformance = Internal failure + External failure. Total COQ = sum of all four.'},
+ {t:'coq',f:'Prevention costs',b:'Stop defects occurring: quality planning, training, supplier evaluation, design review, preventive maintenance, process improvement. Most valuable £ spent.'},
+ {t:'coq',f:'Appraisal costs',b:'Detect defects before delivery: incoming/in-process/final inspection, lab testing, calibration, compliance audits. Detects but does not prevent.'},
+ {t:'coq',f:'Internal failure costs',b:'Defects caught BEFORE delivery: rework, scrap, re-inspection, downtime, design changes, material rejection.'},
+ {t:'coq',f:'External failure costs',b:'Defects found AFTER delivery: warranty claims, litigation, recalls, emergency repairs, compensation, lost reputation & future contracts. Most expensive.'},
+ {t:'coq',f:'“Quality is Free” (Crosby)',b:'Conformance always costs less than non-conformance. PONC = all failure costs + lost opportunities. Every UGX 1 on prevention saves ~3–10 in failure costs.'},
+ {t:'service',f:'SERVQUAL',b:'Parasuraman, Zeithaml & Berry (1988). Measures service quality as the gap between customer EXPECTATIONS and PERCEPTIONS. Developed because services are intangible & variable.'},
+ {t:'service',f:'RATER dimensions',b:'Reliability (deliver as promised) · Assurance (knowledge/trust) · Tangibles (facilities/equipment) · Empathy (individualised care) · Responsiveness (prompt help).'},
+ {t:'service',f:'The 5 Gaps',b:'1 Knowledge · 2 Standards · 3 Delivery · 4 Communications · 5 Perception. Gap 5 = Gap1+Gap2+Gap3+Gap4 and is the key measured gap.'},
+ {t:'service',f:'Goods vs Services',b:'Services: intangible, heterogeneous, inseparable (produced & consumed together), perishable. Need staff training, customer feedback, expectation management.'},
+ {t:'service',f:'People in quality',b:'Quality is achieved by people, not systems alone. Roles: management (policy/resources), PM (QMP/audits), workers (execute/report), QA staff, beneficiaries (define & validate).'},
+ {t:'service',f:'People-engagement levers',b:'Training, empowerment (authority to stop the process), recognition (Juran/Crosby Step 12), quality circles (Ishikawa), communication, psychological safety (Deming Pt 8).'},
+ {t:'service',f:'Determinants of service quality',b:'Customer expectations, staff competence, leadership commitment, service design, tangibles, communication, feedback loops, resource adequacy, technology, stakeholder involvement.'},
+ {t:'tools',f:'Benchmarking — 4 types',b:'Competitive (vs a direct rival) · Functional (vs a non-competitor great at that process) · Internal (between your own teams/branches) · Generic (cross-industry best practice). Steps: find the weak process → find the leader → learn how → analyse the gap → act.'},
+ {t:'tools',f:'Cost-Benefit Analysis (CBA)',b:'Decide if a quality investment is worth it. Payback = Total Costs ÷ Total Annual Benefits. For multi-year cases use the time value of money / NPV (positive NPV = creates value). Include opportunity costs and justified intangibles.'},
+ {t:'tools',f:'The 5 Whys',b:'Ask “why?” about five times down a fishbone branch until you reach an actionable root cause (not just a symptom). Pairs with the fishbone for root-cause analysis.'},
+ {t:'tools',f:'Attribute vs Variable control charts',b:'Attribute = counted data (pass/fail, go/no-go), e.g., defective bricks per 100. Variable = measured data (MPa, mm); use X-bar (mean) and R (range) charts as a pair. ±3σ contains ~99.7% of data.'},
+ {t:'process',f:'Requirements → measurable standards',b:'Turn vague requirements into verifiable standards: “durable road” → lasts ≥10 years; “clean facility” → MoH Grade A; “enough water” → ≥50,000 L/day. Operational definition = what is measured, how, and the acceptable level.'},
+ {t:'process',f:'Quality Planning ITTO (PMBOK)',b:'Inputs: charter, PM plan, stakeholder & risk registers, EEFs, OPAs. Tools: CBA, cost of quality, benchmarking, Design of Experiments, expert judgment, planning meetings. Outputs: QMP, quality metrics, checklists, plan updates.'},
+ {t:'theorists',f:'Five eras of quality',b:'Inspection → Quality Control → Quality Assurance → Total Quality Management → Strategic Quality Management. The arc: from detecting defects to an organisation-wide, prevention-led culture.'},
+ {t:'theorists',f:'Deming’s Chain Reaction',b:'Improve quality → costs fall (less rework, fewer delays) → productivity rises → capture the market with better quality and lower price → stay in business → provide more jobs.'},
+ {t:'theorists',f:'Quality history milestones',b:'Code of Hammurabi (~1792 BC, builder accountability) · Bell Labs statistical QC (1920s, Shewhart) · Deming Prize (1950) · ISO 9000 (1987) · EFQM Award (1991) · Six Sigma / Lean (1990s+).'},
+ {t:'theorists',f:'Feigenbaum',b:'Coined “Total Quality Control” and “make it right the first time” — quality is a company-wide responsibility, not just the QC department’s.'},
+ {t:'theorists',f:'Human side of quality',b:'Mayo’s Hawthorne studies (involving workers raises productivity = the Hawthorne effect) · Maslow’s hierarchy of needs · McGregor’s Theory Y (workers want to do good work). Basis for employee involvement and engagement.'},
+ {t:'coq',f:'Road-project CoQ example',b:'Prevention 30M (9%) + Appraisal 60M (19%) = Conformance 90M. Internal 80M (25%) + External 150M (47%) = Non-conformance 230M. Total 320M — non-conformance ≈ 2.6× conformance.'},
+ {t:'coq',f:'Hidden (iceberg) quality costs',b:'Lost customers, lost future contracts, reputation damage and management fire-fighting time are real but rarely measured — so reported Cost of Quality understates the true cost of poor quality.'},
+ {t:'service',f:'IHVP — service characteristics',b:'Intangibility (cannot see/touch before purchase) · Inseparability (produced & consumed together) · Variability (quality varies) · Perishability (cannot be stored). Service quality cannot be inspected before delivery — it happens live.'},
+ {t:'service',f:'SERVQUAL score formula',b:'Service-quality score = Perception − Expectation, per RATER dimension. Negative = a gap; positive = exceeded; zero = exactly met. Survey expectations, then perceptions, then score each dimension.'},
+ {t:'service',f:'5-Gap model (PZB 1985)',b:'Gap 1 Knowledge · Gap 2 Standards · Gap 3 Delivery · Gap 4 Communications · Gap 5 Perception (= sum of Gaps 1–4, the gap SERVQUAL measures). Diagnose WHICH gap is open before fixing.'},
+ {t:'service',f:'Lean wastes — DOWNTIME',b:'Defects, Overproduction, Waiting, Non-utilised talent, Transportation, Inventory, Motion, Extra-processing. 30–50% of service costs are waste the customer does not value.'},
+ {t:'service',f:'Customer-satisfaction tools',b:'CSAT (rate 1–5 after an interaction) · NPS (=%Promoters − %Detractors) · Mystery shopping · Focus groups (the “why”) · Complaints Pareto · SLA/KPI dashboards. Use in combination — ~26 unhappy customers stay silent for every 1 who complains.'},
+ {t:'service',f:'Quality circles (conditions)',b:'Voluntary group of 5–12 from the same area, ~1 hr/week, trained in the 7 QC tools, with a clear goal, a relaxed climate, everyone heard, and — crucially — management that ACTS on their proposals. Ignored suggestions kill them.'}
+];
+
+/* ---- EXAM-STYLE (structured, with model-answer frameworks) ---- */
+const EXAM=[
+ {t:'tools',mk:'10',src:'2024/25 Exam · Section A',q:'UNRA delayed-completion checklist on 108 cases (Unskilled manpower 40, Commitment 34, Resources 12, Mgmt style 8, Supervision 8, Natural factors 6). Develop a Pareto chart and advise which causes, when addressed, solve 80% of the problem.',a:['Sort descending & compute %: Unskilled 37.0, Commitment 31.5, Resources 11.1, Mgmt 7.4, Supervision 7.4, Natural 5.6.','Cumulative %: 37.0 → 68.5 → <b>79.6</b> → 87.0 → 94.4 → 100.','The 80% line is crossed after the 3rd cause (Resources, cum 79.6%).','<b>Recommendation:</b> prioritise <b>Unskilled Manpower, Commitment of Employees, and Availability of Resources</b> — ≈80% of delays.','Marks earned for: a drawn chart (bars + cumulative line + 80% line), the calculation table, and the prioritisation statement.']},
+ {t:'tools',mk:'10',src:'2018/19 EoM · 2015/16 WKD',q:'Fishbone+checklist data (73 cases): Training 32, Commitment 20, Resources 8, Appraisal 6, Mgmt style 4, Supervision 3. Develop a Pareto chart and advise which causes solve 80%.',a:['%: 43.8, 27.4, 11.0, 8.2, 5.5, 4.1.','Cumulative: 43.8 → 71.2 → <b>82.2</b> → 90.4 → 95.9 → 100.','80% line crossed at Resources.','<b>Answer:</b> Training + Commitment + Resources are the vital few (cum 82.2%). Focus resources on training programmes and employee commitment.']},
+ {t:'tools',mk:'20',src:'Multiple papers · 2024/25 Q4',q:'Using illustrations, discuss the application of: (a) Statistical sampling (b) Scatter diagram (c) Flowchart (d) Histogram. [variant adds control chart & check sheet]',a:['Award ~5 marks each — Definition + Application (Uganda context) + sketch + benefit.','<b>Statistical sampling:</b> representative subset → accept/reject batch; e.g., test 50 of 5,000 cement bags. Cost-effective when 100% inspection impossible.','<b>Scatter:</b> XY plot; hours vs accidents → strong positive correlation → limit overtime.','<b>Flowchart:</b> oval/rectangle/diamond/arrow; map patient registration → expose delays.','<b>Histogram:</b> continuous data in classes (≈√n); maize-flour quantities → reveal modal package size.','Tip: the word “illustrations” means DRAW each tool — sketches earn marks.']},
+ {t:'tools',mk:'12',src:'2017/18 EVE Q1c',q:'Describe five quality management tools the Project Quality Manager of the Kampala Southern Bypass Project can use to address quality issues.',a:['Fishbone — root causes of road defects (materials, unskilled labour, supervision).','Pareto — rank defect causes; allocate correction budget to the vital few.','Control chart — monitor daily concrete-strength readings vs UCL/LCL.','Check sheet — inspectors record defect types at each km marker.','Flowchart — map construction process to locate quality checkpoints/bottlenecks.','Logical sequence: Check Sheet → Fishbone → Pareto → Control Chart shows process understanding.']},
+ {t:'tools',mk:'8',src:'Standard 8-mark recurring',q:'Discuss the role of quality tools in promoting project quality management.',a:['Problem identification (fishbone), data-driven prioritisation (Pareto), process understanding (flowchart), monitoring (control chart), structured data (check sheet), pattern recognition (histogram), relationship testing (scatter), continuous-improvement feedback loops, and objective fact-based communication.']},
+ {t:'process',mk:'20',src:'2024/25 Q2',q:'For a staff training project: (a) Discuss the key elements at the quality planning stage (10). (b) Discuss best quality assurance practices for it (10).',a:['<b>(a) Planning elements (~1 mk each, aim 8–10):</b> define standards (ISO 9001/NCHE); measurable objectives (90% satisfaction, ≤5% dropout); roles & responsibilities; tools (pre/post tests, surveys, checklists); acceptance criteria; QC checkpoints (mid/end/3-month follow-up); resources for quality; risks to quality; non-conformance procedures; continuous-improvement plan.','<b>(b) QA practices (~1.25 mk each, aim 8):</b> training-delivery audits; trainer competency verification; materials peer review; participant feedback; attendance monitoring; pre/post assessment (learning gain); process documentation; corrective-action tracking; benchmarking; management review meetings.']},
+ {t:'process',mk:'20',src:'2017/18 WKD Q2',q:'(a) What is a Quality Management Plan? Describe its key components (10). (b) Discuss how quality control differs from quality assurance (10).',a:['<b>(a) QMP components (1 mk each):</b> standards; objectives/metrics; roles; QA activities & schedule; QC checkpoints & acceptance criteria; improvement procedures; tools/techniques; non-conformance management; reporting; budget/resources.','<b>(b) QA vs QC:</b> Focus = process vs product · Orientation = proactive vs reactive · Timing = during execution vs at inspection · Question = “are we doing it right?” vs “did we?” · Example = auditing procurement vs inspecting materials · Output = process improvements vs defect reports.']},
+ {t:'process',mk:'20',src:'2016/17 EVE Q3',q:'Discuss the quality management process with specific reference to quality planning, quality assurance and quality control.',a:['<b>Planning (7):</b> identify standards & how to meet them; output = QMP; tools = benchmarking, cost-benefit, flowcharting.','<b>Assurance (7):</b> systematic process evaluation; audits, process reviews, training, supplier evaluation; proactive — prevents defects.','<b>Control (6):</b> monitor deliverables vs requirements; inspection, testing, sampling, defect tracking; reactive — detects & corrects.']},
+ {t:'process',mk:'12',src:'2024/25 Q1c · recurring',q:'Discuss strategies Project Managers in Uganda can adopt to promote project quality.',a:['Top-management commitment; training & capacity building; develop/enforce standards (UNBS, ISO 9001); resource provision; stakeholder engagement; institutionalise 7QC tools; quality auditing with corrective action; performance measurement/reporting; continuous-improvement culture; contract-compliance monitoring; beneficiary feedback; reduce political interference.']},
+ {t:'process',mk:'5',src:'2024/25 Q1d',q:'Identify factors/bottlenecks inhibiting quality levels in Ugandan projects.',a:['Limited funding for quality activities; low staff capacity; weak enforcement of standards; political pressure to cut corners; low-bid procurement; inadequate testing infrastructure; corruption; donor-driven speed-over-quality priorities.']},
+ {t:'theorists',mk:'20',src:'2012/13 EVE Q4',q:'With specific reference to Deming’s 14 Points, discuss how they can be applied to improve quality management in Ugandan projects.',a:['Open: 85% of problems are systemic = management’s responsibility.','Pt 1 Constancy of purpose — UNRA/MoH commit long-term, not project-by-project.','Pt 4 End lowest-tender — PPDA enforces quality criteria beyond price.','Pt 6 Institute training — fund contractor/supervisor capacity.','Pt 7 Leadership — directors champion quality, don’t fully delegate.','Pt 8 Drive out fear — staff report substandard materials safely.','Pt 9 Break down barriers — QM, procurement, engineering, finance collaborate.','Pt 14 Everyone’s job — quality isn’t one officer’s task.']},
+ {t:'theorists',mk:'20',src:'2016/17 EVE Q4',q:'Compare and contrast the quality philosophies of Deming, Juran and Crosby. Which is most applicable to project quality management in Uganda?',a:['<b>Similarities (5):</b> management commitment essential; prevention > inspection; continuous improvement; quality is measurable; worker involvement matters.','<b>Differences (10):</b> Definition: variation / fitness-for-use / conformance. System: 14 Points / Trilogy / Zero Defects. CoQ: implicit / tracked / “free”.','<b>Uganda (5):</b> Crosby’s cost argument persuades resource-constrained stakeholders; Deming’s training/systemic focus fills the capacity gap; Juran’s project discipline suits government programmes. Best answer: blend all three.']},
+ {t:'theorists',mk:'20',src:'2017/18 EVE Q3',q:'“Quality is free.” Critically assess this statement with reference to the work of Juran and Crosby.',a:['<b>Crosby (8):</b> conformance < non-conformance; PONC = rework+waste+warranty+lost customers; prevention eliminates failure cost → net saving.','<b>Juran (8):</b> PAF cost categories; optimal quality cost (enough prevention/appraisal to minimise TOTAL); acknowledges a practical trade-off vs absolute zero defects.','<b>Critical (4):</b> oversimplification — there ARE upfront costs; directionally correct long-term; in Uganda’s public sector short cycles & budget silos undermine the “free” claim (cost now, savings later).']},
+ {t:'theorists',mk:'20',src:'2018/19 EVE Q4',q:'Discuss the contributions of Ishikawa to quality management and explain how quality circles can be applied in a Ugandan healthcare project.',a:['<b>Contributions (10):</b> fishbone diagram; democratisation of tools; Company-Wide Quality Control; quality circles; internal-customer concept.','<b>Quality circles (10):</b> small voluntary groups (5–12). At Mulago: ward nurses map process (flowchart), collect data (check sheet), find causes (fishbone), prioritise (Pareto), propose a revised triage protocol, monitor with a control chart. Benefits: morale, skills, local ownership. Challenge: needs sustained management support.']},
+ {t:'coq',mk:'12',src:'2024/25 Q3',q:'“Many times, cost considerations are a bottleneck to quality.” Discuss this statement in relation to project quality management.',a:['<b>Opening (2):</b> cost is the most-cited barrier, yet Crosby (1979) argues “quality is free” — examine both sides.','<b>How cost acts as a bottleneck (5):</b> fixed budgets; lowest-tender procurement; short-term thinking; donor disbursement pressure; budget silos.','<b>Crosby’s rebuttal (5):</b> non-conformance always costs more; rework 3–5× initial cost; reputational/opportunity costs; failure = 60–80% of COQ — shift to prevention.','<b>Conclusion (2):</b> a perceived not real bottleneck once the full cost picture is analysed.']},
+ {t:'coq',mk:'20',src:'2015/16 WKD Q3',q:'Using the PAF model, identify and classify the costs of quality that may arise in a UCDA coffee-processing project.',a:['<b>Prevention:</b> farmer training, quality guidelines/manuals, agronomy advisory, farmer evaluation, equipment maintenance/calibration.','<b>Appraisal:</b> moisture testing, cup/cupping evaluation, weight verification, ICO compliance testing, export inspection.','<b>Internal failure:</b> re-drying sub-standard coffee, sorting/cleaning defective beans, hulling rework, grade downgrading.','<b>External failure:</b> buyer returns, export penalty clauses, lost premium buyers, reputation damage, contamination response.','Recommendation: invest more in prevention to protect Uganda’s premium-market position.']},
+ {t:'coq',mk:'20',src:'2009/10 · 2016/17',q:'Distinguish between the cost of conformance and the cost of non-conformance. Why must project managers understand the cost of quality?',a:['<b>Conformance (Prevention+Appraisal):</b> planned, controllable investment — training, testing, audits.','<b>Non-conformance (Internal+External failure):</b> unplanned reactive spend — rework, repairs, complaints, legal.','<b>Why PMs need COQ:</b> budget justification; trade-off decisions; performance KPI; improvement targeting; financial stakeholder communication; risk signalling; contractor incentives; strategic baselining.']},
+ {t:'coq',mk:'10',src:'Calculation drill',q:'Given quality costs (UGX M): training 5, supplier eval 3, in-process inspection 8, final testing 4, rework 20, material rejection 7, warranty 15, emergency repairs 25 — classify under PAF, total each, and advise.',a:['Prevention = 5+3 = <b>8M (9.5%)</b>; Appraisal = 8+4 = <b>12M (14.3%)</b>; Internal failure = 20+7 = <b>27M (32.1%)</b>; External failure = 15+25 = <b>40M (47.6%)</b>; Total = <b>87M</b>.','Prevention is only 9.5%. Tripling prevention (to ~24M) to cut failure by 30M+ yields net saving 18M+ — quality is not free short-term but IS cost-effective.']},
+ {t:'service',mk:'20',src:'2024/25 Q5',q:'(a) Discuss the application of Parasuraman’s SERVQUAL model in ensuring client/beneficiary satisfaction (12). (b) Examine the determinants of project service quality (8).',a:['<b>(a) Open (2):</b> SERVQUAL (Parasuraman, Zeithaml & Berry, 1988) measures the gap between expectations and perceptions.','<b>RATER applied (8, ~1.6 each):</b> Reliability (drugs on schedule); Assurance (competent, credible staff); Tangibles (road/facility quality); Empathy (community-specific concerns); Responsiveness (complaint-resolution time).','<b>Gap analysis (2):</b> survey expectations → survey perceptions → gap score per dimension → negative gaps = corrective-action areas.','<b>(b) Determinants (8, ~1 each):</b> customer expectations, staff competence, leadership commitment, service design, tangibles, communication, feedback loops, resource adequacy, technology, stakeholder involvement.']},
+ {t:'service',mk:'20',src:'2024/25 Q6',q:'(a) “People play a key role in ensuring project quality.” Discuss using examples (10). (b) Discuss the role of leadership, people engagement and relationship management in promoting project quality (10).',a:['<b>(a) Roles (10):</b> management (set policy, allocate resources); PM (QMP, audits, team culture); workers (execute, report defects — e.g., spotting substandard steel before a pour); QA staff (audit compliance); beneficiaries (define & validate quality). Conclusion: tools don’t create quality — people do.','<b>(b) Leadership (4):</b> set tone, model behaviour, allocate budget/time, remove barriers, hold accountable. <b>Engagement (3):</b> training, empowerment, recognition, quality circles, transparent data. <b>Relationship management (3):</b> client reviews & expectation-setting; contractor quality clauses & incentives; approved suppliers; community involvement.']},
+ {t:'service',mk:'20',src:'2018/19 EVE Q3',q:'Examine the concept of service quality and discuss how the SERVQUAL model can be applied to improve a Uganda primary healthcare system.',a:['<b>Service vs product (5):</b> intangible, heterogeneous, inseparable, perishable → quality harder to define/measure/control → SERVQUAL captures the customer view.','<b>Apply 5 gaps (15, 3 each):</b> Gap 1 needs assessment before design; Gap 2 set RATER-based standards not just clinical protocols; Gap 3 adequate staffing/motivation; Gap 4 honest communication on services & fees; Gap 5 quarterly patient surveys with visible action.']},
+ {t:'service',mk:'20',src:'2015/16 WKD Q4',q:'Discuss the role of stakeholders in project quality management with reference to a Uganda government project.',a:['Government/client — define requirements, fund quality, hold PM accountable. PM — plan/assure/control quality. Contractors — deliver to spec (cube tests). Suppliers — conforming materials (UNBS cert). Community — define fitness-for-purpose, validate (water testing). Regulators (UNBS) — set & enforce standards. Donors — quality conditions for disbursement. NGOs/CSOs — civil-society monitoring. Each has both a role and a responsibility; engagement structures harness all perspectives.']},
+ /* ===== END OF MODULE TEST — UMI, 10 June 2026 (answer one, 1 hour, 20 marks each) ===== */
+ {t:'theorists',mk:'20',src:'End-of-Module Test · 10 Jun 2026 · Q1',q:'(a) Explain the concept of Project Quality Management and discuss five (5) key principles that underpin effective quality management, with project examples (10). (b) Critically examine the contributions of any two quality pioneers and show how their ideas apply to contemporary projects (10).',a:['<b>(a) Define PQM (2):</b> the processes ensuring a project’s deliverables AND processes meet stakeholder requirements/standards (PMI: degree to which characteristics fulfil requirements); spans plan–assure–control; the shift from inspecting defects out to building quality in.','<b>Five principles (8, ~1.5 each, each with an example):</b> customer/stakeholder focus; prevention over inspection; continuous improvement (PDCA/Kaizen); leadership commitment; everyone-responsible / employee involvement; evidence-based decisions.','<b>(b) Pioneer 1 — Deming (5):</b> SPC/control charts, systems thinking, 14 Points, PDCA, “85% systemic”, the chain reaction. Apply: end lowest-tender, train staff, drive out fear, control-chart concrete strength.','<b>Pioneer 2 — Juran (5):</b> fitness for use, Quality Trilogy, cost of quality, the vital few. Apply: annual improvement projects, translate needs into features, Pareto to focus budgets. (Alternatives: Crosby — Zero Defects/“Quality is Free”/PONC; Ishikawa — fishbone/quality circles/CWQC.)','<b>Critical edge:</b> note tensions (Crosby zero-defects vs Juran optimal cost; Deming assumes management maturity) and conclude that contemporary projects blend the gurus.']},
+ {t:'process',mk:'20',src:'End-of-Module Test · 10 Jun 2026 · Q2',q:'(a) Discuss any five (5) key activities in the Project Quality Planning process and explain their significance in achieving quality objectives (10). (b) Critically assess the role of stakeholder requirements and Cost of Quality (CoQ) in quality planning, with practical examples (10).',a:['<b>(a) Five planning activities (10, ~2 each):</b> identify stakeholder requirements & applicable standards; translate them into measurable SMART standards/metrics; define roles & responsibilities; select tools & plan QA/QC activities; document the QMP with control, non-conformance and reporting. <b>Significance:</b> prevents defects, controls cost/risk, aligns outputs to expectations — quality is planned, not inspected in.','<b>(b) Stakeholder requirements (5):</b> quality is defined by stakeholders; types = functional, technical, regulatory, performance, user; translate into measurable standards and reconcile conflicts. Example: a classroom that ignored ventilation/capacity → complaints + rework. Critical: requirements are often vague, conflicting or captured too late.','<b>Cost of Quality (5):</b> CoQ = Conformance (Prevention + Appraisal) + Non-conformance (Internal + External). Worked road example: conformance 90M vs non-conformance 230M (≈2.6×), total 320M. Critical: failure is 60–80% of CoQ plus hidden costs, so “cost is a bottleneck” is a perception — shift spend to prevention, budget quality at 5–15%.','<b>Conclusion:</b> clear requirements → measurable standards → fewer non-conformances → lower failure costs → project success.']},
+ {t:'process',mk:'20',src:'End-of-Module Test · 10 Jun 2026 · Q3',q:'(a) Differentiate Project Quality Assurance from Project Quality Control with four (4) key differences and project examples (8). (b) Evaluate the role of quality standards such as ISO 9001 in promoting continuous improvement, customer satisfaction and organisational competitiveness (12).',a:['<b>(a) QA vs QC — four differences (8, 2 each):</b> process vs product; proactive vs reactive; “are we doing it right?” vs “did we do it right?”; during execution (audits/process reviews) vs at inspection points (test/sample/inspect). Examples: auditing whether weekly inspections happen (QA) vs testing each cement batch (QC).','<b>(b) What ISO 9001 is (2):</b> a documented, auditable QMS on 7 principles (customer focus, leadership, engagement of people, process approach, improvement, evidence-based decisions, relationship management) plus key clauses (context, planning/risk, operation, performance evaluation, improvement).','<b>How adherence drives the outcomes (8):</b> continuous improvement (audits + corrective action institutionalise PDCA); customer satisfaction (customer-focus principle + monitoring satisfaction); competitiveness (trust, partner confidence, market/contract access — e.g., UNRA’s ISO 9001 certification).','<b>Critical evaluation (2):</b> standards add structure, accountability and documentation discipline, but risk “paper compliance,” are costly, and guarantee a consistent process not necessarily an excellent product — pair with a genuine quality culture and UNBS product standards.']},
+ {t:'tools',mk:'20',src:'End-of-Module Test · 10 Jun 2026 · Q4',q:'(a) Evaluate any four (4) quality management tools and analyse how each contributes to quality improvement and decision-making (12). (b) Critically assess the importance of employee involvement and the principles of Total Quality Management (TQM) in enhancing service quality, customer satisfaction and sustainable outcomes (8).',a:['<b>(a) Four tools (12, ~3 each — define + contribution + example; sketch each):</b> Pareto (rank the vital few → prioritise resources); Fishbone + 5 Whys (root-cause analysis → better decisions); Control chart (separate common vs special-cause variation → know when to act); Flowchart/Check sheet/Histogram (map the process, collect data, show distribution). Theme: tools make quality visible and evidence-based — but each has limits (Pareto ignores severity; control charts assume a repeating process), so combine them.','<b>(b) TQM + employee involvement (5):</b> TQM = organisation-wide, quality is everyone’s job (customer focus, total involvement, process-centred, continual improvement, fact-based decisions, leadership). People create AND destroy quality; involvement via training, empowerment, recognition/reward, quality circles and a quality culture. In services the worker IS the service (SERVQUAL assurance/empathy/responsiveness) → involvement drives satisfaction. Evidence: the Hawthorne effect and McGregor’s Theory Y.','<b>Critical edge (3):</b> TQM often fails — resistance to change, weak management support, poor training, and ignored suggestions kill quality circles. Without leadership commitment and psychological safety (“drive out fear”), involvement becomes tokenism; embed it in routine systems for sustainability.']}
+];
+
+/* ---- EXAM MARKING SCHEME (key points per question, keyed by topic_indexInTopic) ----
+   Each entry: [point label, 'term1|term2|...'] — answer credited if any term is detected. */
+const EXAM_KEYS={
+ 'tools_0':[['Rank causes by frequency (sort descending)','sort|rank|descend|highest|order'],['Calculate cumulative %','cumulative'],['Identify the 80% line','80'],['Unskilled manpower','unskilled|manpower|rework'],['Commitment of employees','commitment'],['Availability of resources','resource'],['State the vital few / prioritise','vital|priorit|focus'],['Draw the Pareto chart (bars + line)','pareto|chart|bar|graph']],
+ 'tools_1':[['Training is the top cause','training'],['Commitment','commitment'],['Resources','resource'],['Cumulative reaches ~82% (crosses 80%)','82|80'],['Vital few / prioritise','vital|priorit|focus'],['Show percentages / sort','percent|%|sort|rank|43']],
+ 'tools_2':[['Statistical sampling','sampling|sample'],['Scatter diagram & correlation','scatter|correlation'],['Flowchart','flowchart|flow chart|process map'],['Histogram & distribution','histogram|distribution|class'],['Draw / illustrate each tool','draw|illustrat|sketch|diagram'],['Apply to a project context','example|context|uganda|project']],
+ 'tools_3':[['Fishbone for root causes','fishbone|ishikawa|cause'],['Pareto chart','pareto'],['Control chart (UCL/LCL)','control chart|ucl|lcl'],['Check sheet','check sheet|checklist|tally'],['Flowchart','flowchart|flow chart'],['Road/defect context','defect|road|concrete']],
+ 'tools_4':[['Problem identification (fishbone)','root cause|fishbone|identif'],['Data-driven prioritisation (Pareto)','priorit|pareto|vital'],['Process understanding (flowchart)','flowchart|process|bottleneck'],['Monitoring variation (control chart)','control chart|monitor|variation'],['Structured data (check sheet)','check sheet|data'],['Continuous improvement','continuous|improvement|feedback'],['Objective, fact-based communication','objective|fact|communicat|opinion']],
+ 'process_0':[['Define quality standards (ISO/NCHE)','standard|iso|nche'],['Measurable objectives (satisfaction, dropout)','objective|satisfaction|dropout|metric|target'],['Roles & responsibilities','role|responsib'],['Tools (pre/post test, surveys)','pre|post|test|survey|checklist'],['Acceptance criteria (pass mark, attendance)','acceptance|pass mark|attendance'],['QA audits','audit'],['Trainer competency','trainer|competen|qualif'],['Feedback / corrective action','feedback|corrective|improv']],
+ 'process_1':[['QMP standards','standard'],['Objectives / metrics','objective|metric'],['Roles & responsibilities','role|responsib'],['QA = process, proactive','assurance|process|proactive'],['QC = product, reactive','control|product|reactive|inspect'],['Distinction example (audit vs inspect)','audit|inspect|example']],
+ 'process_2':[['Planning: standards & QMP','plan|standard|qmp'],['Assurance: audits / process','assurance|audit|process'],['Control: inspection / testing','control|inspect|test|sampl'],['Proactive vs reactive','proactive|reactive'],['Tools used','benchmark|flowchart|pareto|control chart']],
+ 'process_3':[['Top-management commitment','top management|leadership|commitment'],['Training / capacity building','training|capacity|skill'],['Standards (UNBS/ISO)','standard|unbs|iso'],['Resource provision','resource'],['Stakeholder engagement','stakeholder|community|engage'],['Use of quality tools','tool|7qc|pareto'],['Quality auditing','audit'],['Continuous improvement','continuous|improvement'],['Reduce political interference','politic|corrupt']],
+ 'process_4':[['Limited funding','fund|budget|financ'],['Low staff capacity','capacity|training|skill|staff'],['Weak enforcement of standards','enforce|standard'],['Political pressure','politic'],['Low-bid procurement','procure|low|tender|bid'],['Corruption','corrupt'],['Inadequate testing infrastructure','infrastructure|lab|equipment']],
+ 'theorists_0':[['85% of problems are systemic (management)','85|system|management'],['Constancy of purpose','constancy|purpose|long-term|long term'],['End lowest-tender procurement','tender|lowest|price|ppda'],['Institute training','training'],['Drive out fear','fear'],['Break down barriers / silos','barrier|silo|collaborat'],['Institute leadership','leadership'],['Transformation is everyone’s job','everyone|transformation']],
+ 'theorists_1':[['Similarities (commitment, prevention, CI)','commitment|prevention|continuous|similar'],['Deming: variation / 14 points','deming|variation|14'],['Juran: fitness for use / trilogy','juran|fitness|trilogy'],['Crosby: zero defects / quality is free','crosby|zero defect|quality is free|conformance'],['Cost of quality','cost'],['Best for Uganda (blend / resource)','uganda|resource|blend|combin']],
+ 'theorists_2':[['Crosby: quality is free','crosby|quality is free'],['PONC (price of non-conformance)','ponc|non-conformance|nonconformance'],['Prevention vs failure cost','prevention|failure'],['Juran: PAF / optimal cost','juran|optimal|appraisal'],['Trade-off vs zero defects','trade|zero defect'],['Critical: oversimplification / upfront cost','oversimplif|upfront|long run|critic'],['Uganda budget silo / short cycles','uganda|budget|silo|short']],
+ 'theorists_3':[['Fishbone diagram','fishbone|cause-and-effect|cause and effect'],['Quality circles (small, voluntary)','quality circle|voluntary'],['CWQC / democratise quality','company-wide|cwqc|democrat|everyone'],['Internal customer concept','internal customer'],['Healthcare application (Mulago)','mulago|hospital|health|nurse|triage'],['Uses 7QC tools','flowchart|check sheet|pareto|control chart'],['Needs management support','management|support|ignore']],
+ 'coq_0':[['Crosby: quality is free','crosby|quality is free'],['Non-conformance > conformance','non-conformance|nonconformance|conformance|failure'],['Fixed budgets / low-bid','budget|low|bid|tender'],['Short-term thinking','short'],['Donor pressure','donor'],['Failure = 60–80% of COQ','60|80|failure'],['Rework / repair cost','rework|repair'],['Reputation cost','reputation'],['Perceived not real bottleneck','perceiv|perception|not a real']],
+ 'coq_1':[['Prevention (farmer training, guidelines)','prevention|training|farmer|guideline'],['Appraisal (moisture, cupping, testing)','appraisal|moisture|cupping|test|inspect'],['Internal failure (re-drying, sorting, downgrade)','internal|dry|sort|downgrad|rework'],['External failure (returns, penalty, reputation)','external|return|penalty|reputation|buyer'],['Recommend investing in prevention','recommend|prevention|premium']],
+ 'coq_2':[['Conformance = prevention + appraisal','conformance|prevention|appraisal'],['Non-conformance = internal + external failure','non-conformance|nonconformance|internal|external|failure'],['Examples of each','training|rework|warranty|inspect'],['Budget justification','budget|justif'],['Performance KPI / measure','kpi|measure|metric'],['Risk / reputation signalling','risk|reputation'],['Stakeholder communication','stakeholder|communicat']],
+ 'coq_3':[['Prevention = 8M (9.5%)','prevention|8'],['Appraisal = 12M (14%)','appraisal|12'],['Internal failure = 27M','internal|27'],['External failure = 40M','external|40'],['Total COQ = 87M','87|total'],['Recommend shifting to prevention','prevention|invest|triple|recommend|saving']],
+ 'service_0':[['Parasuraman SERVQUAL (1988)','parasuraman|servqual|1988'],['RATER dimensions','rater|reliability|assurance|tangible|empathy|responsiveness'],['Expectation vs perception gap','gap|expectation|perception'],['Determinants (competence, leadership, design...)','competen|leadership|design|communicat|resource|feedback'],['Beneficiary satisfaction','beneficiary|satisfaction|customer|client']],
+ 'service_1':[['People central, not systems alone','people|system|culture'],['Roles (management, PM, workers)','management|project manager|worker|staff'],['Leadership (tone, resources, barriers)','leadership|tone|resource|barrier'],['Engagement (training, empowerment, recognition, circles)','training|empower|recognition|quality circle|engage'],['Relationship management (client, contractor, supplier)','client|contractor|supplier|community|relationship'],['Uganda examples','unra|karuma|bypass|uganda']],
+ 'service_2':[['Service traits (intangible, etc.)','intangible|heterogen|inseparable|perishable'],['SERVQUAL / RATER','servqual|rater|reliability|responsiveness'],['Gap 1 knowledge','gap 1|knowledge|assessment'],['Gap 2 standards','gap 2|standard'],['Gap 3 delivery (staffing)','gap 3|delivery|staff|workload'],['Gap 4 communication','gap 4|communicat|advertis|promise'],['Gap 5 perception / survey','gap 5|perception|survey']],
+ 'service_3':[['Government/client define & fund','government|client|requirement|fund'],['Project manager (QMP, plan)','project manager|qmp|plan'],['Contractors deliver to spec','contractor|specification|workmanship'],['Suppliers (conforming materials, UNBS)','supplier|material|unbs'],['Community/beneficiary validate & feedback','community|beneficiary|user|feedback|validate'],['Regulators (UNBS standards)','regulator|unbs|standard'],['Donors set conditions','donor'],['Each has role & responsibility','role|responsib|engage|committee']],
+ /* ===== End of Module Test marking schemes ===== */
+ 'theorists_4':[['Define PQM (meet requirements/standards)','quality management|requirement|standard|deliverable'],['Customer/stakeholder focus','customer|stakeholder|focus'],['Prevention over inspection','prevention|inspect'],['Continuous improvement / PDCA','continuous|improvement|pdca|kaizen'],['Leadership commitment','leadership|commitment'],['Employee involvement / everyone responsible','involve|everyone|people|empower'],['Pioneer 1 (e.g., Deming)','deming|14|variation|system|pdca'],['Pioneer 2 (e.g., Juran/Crosby/Ishikawa)','juran|crosby|ishikawa|trilogy|zero defect|fishbone'],['Apply ideas to a project','apply|uganda|example|project']],
+ 'process_5':[['Identify requirements & standards','requirement|standard|stakeholder|iso|unbs'],['Measurable SMART objectives/metrics','measurable|smart|metric|objective|target'],['Roles & responsibilities','role|responsib'],['Tools & QA/QC activities','tool|audit|inspect|benchmark|doe'],['Document the QMP','qmp|quality management plan|checklist'],['Significance: prevent defects / control cost','prevent|cost|risk|expectation'],['Stakeholder requirement types','functional|technical|regulatory|performance|user'],['Cost of Quality = conformance + non-conformance','conformance|non-conformance|nonconformance|appraisal|failure'],['CoQ example / shift to prevention','2.6|320|230|prevention|budget']],
+ 'process_6':[['QA = process, QC = product','process|product|output'],['QA proactive, QC reactive','proactive|reactive|prevent|detect'],['“Are we doing it right” vs “did we”','doing it right|did we|during|inspection'],['Examples (audit vs test)','audit|inspect|test|cement|example'],['ISO 9001 = documented QMS / 7 principles','iso 9001|qms|principle|seven|7'],['Continuous improvement via audits/PDCA','continuous|improvement|audit|corrective|pdca'],['Customer satisfaction','customer|satisfaction|complaint'],['Competitiveness / trust / certification','competitive|trust|certif|unra|contract|market'],['Critical: paper compliance / cost','paper|compliance|cost|culture|limit']],
+ 'tools_5':[['Pareto — prioritise the vital few','pareto|vital|priorit'],['Fishbone + 5 Whys — root cause','fishbone|ishikawa|root cause|why'],['Control chart — variation / when to act','control chart|ucl|lcl|variation|special'],['Flowchart/Check sheet/Histogram','flowchart|check sheet|histogram|distribution'],['Tools enable data-based decisions','data|evidence|decision|visible|objective'],['TQM = everyone responsible','tqm|total quality|everyone|culture'],['Employee involvement (training/empower/circles)','involve|training|empower|recognition|quality circle'],['Service link / SERVQUAL','service|servqual|customer|satisfaction'],['Critical: TQM often fails / leadership needed','fail|resistance|leadership|fear|token']]
+};
+
+/* ---- PARETO / CoQ DRILL DATA ---- */
+const PDATA={
+ A:{name:'Dataset A — 73-case Staff Training',total:73,vital:3,problem:'poor staff performance',
+    scenario:'A project team investigated <b>73 recorded cases</b> of poor staff performance and tallied the causes (via a check sheet + fishbone). The frequencies are shown below.',
+    raw:[['Training',32],['Commitment',20],['Resources',8],['Appraisal',6],['Management style',4],['Supervision',3]],
+    insight:'Vital few = Training, Commitment, Resources (cumulative 82.2%, which crosses the 80% line). Addressing these three solves 80%+ of the problem.'},
+ B:{name:'Dataset B — 108-case UNRA Construction',total:108,vital:3,problem:'delayed road completion',
+    scenario:'UNRA reviewed <b>108 recorded cases</b> of delayed road-project completion and tallied the causes. The frequencies are shown below.',
+    raw:[['Unskilled manpower',40],['Commitment',34],['Resources',12],['Management style',8],['Supervision',8],['Natural factors',6]],
+    insight:'Vital few = Unskilled Manpower, Commitment, Resources (cumulative 79.6% ≈ the 80% line — the conventional exam answer is these three causes). These account for ~80% of UNRA delays.'}
+};
+const COQ_ITEMS=[
+ {n:'Quality training',c:'P'},{n:'Supplier evaluation',c:'P'},{n:'In-process inspection',c:'A'},{n:'Final testing',c:'A'},
+ {n:'Rework on site (before handover)',c:'IF'},{n:'Material rejection',c:'IF'},{n:'Client warranty claims',c:'EF'},{n:'Emergency post-handover repairs',c:'EF'}
+];
+const COQ_LABEL={P:'Prevention',A:'Appraisal',IF:'Internal Failure',EF:'External Failure'};
+
+/* ============================ STATE ============================ */
+const KEY='pqm_studio_v1';
+const DEF={mcq:{},mcqSeen:{},flash:{},flashNotes:{},exam:{},examNotes:{},lastMode:'dash',sessions:0,lastSeen:null};
+let S=load();
+function load(){try{const r=JSON.parse(localStorage.getItem(KEY));return r?Object.assign(JSON.parse(JSON.stringify(DEF)),r):JSON.parse(JSON.stringify(DEF));}catch(e){return JSON.parse(JSON.stringify(DEF));}}
+function save(){S.lastSeen=Date.now();localStorage.setItem(KEY,JSON.stringify(S));}
+// mark a fresh session
+(function(){const last=S.lastSeen||0;if(Date.now()-last>30*60*1000){S.sessions=(S.sessions||0)+1;}save();})();
+
+/* ============================ HELPERS ============================ */
+const $=s=>document.querySelector(s);
+const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e;};
+function topicMastery(){ // % of mcq+flash+exam marked done per topic
+ const out={};TOPICS.forEach(t=>{
+  const m=MCQ.filter(x=>x.t===t.id),f=FLASH.filter(x=>x.t===t.id),e=EXAM.filter(x=>x.t===t.id);
+  const tot=m.length+f.length+e.length;
+  let done=0;
+  m.forEach((x,i)=>{if(S.mcq[t.id+'_'+i]==='correct')done++;});
+  f.forEach((x,i)=>{if(S.flash[t.id+'_'+i]==='known')done++;});
+  e.forEach((x,i)=>{if(S.exam[t.id+'_'+i])done++;});
+  out[t.id]={done,tot,pct:tot?Math.round(done/tot*100):0};
+ });return out;
+}
+const totalItems=MCQ.length+FLASH.length+EXAM.length+2; // +2 pareto drills
+
+/* ============================ NAV ============================ */
+const MODES=['dash','notes','mcq','flash','exam','pareto'];
+let CHARTS={};
+document.querySelectorAll('#tabs .tab').forEach(b=>b.onclick=()=>switchMode(b.dataset.m));
+function switchMode(m){
+ MODES.forEach(x=>$('#'+x).classList.toggle('hidden',x!==m));
+ document.querySelectorAll('#tabs .tab').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
+ S.lastMode=m;save();
+ ({dash:renderDash,notes:renderNotes,mcq:renderMCQ,flash:renderFlash,exam:renderExam,pareto:renderPareto}[m])();
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+$('#resetBtn').onclick=()=>{if(confirm('Clear all saved progress (MCQ, flashcards, exam ticks)?')){S=JSON.parse(JSON.stringify(DEF));save();switchMode(S.lastMode||'dash');}};
+
+/* ============================ DASHBOARD ============================ */
+function renderDash(){
+ const host=$('#dash');host.innerHTML='';
+ const mast=topicMastery();
+ const mcqDone=Object.keys(S.mcq).filter(k=>S.mcq[k]==='correct').length;
+ const flashDone=Object.keys(S.flash).filter(k=>S.flash[k]==='known').length;
+ const examDone=Object.keys(S.exam).filter(k=>S.exam[k]).length;
+ const overall=Math.round((mcqDone+flashDone+examDone)/(MCQ.length+FLASH.length+EXAM.length)*100);
+
+ // stats
+ const c1=el('div','card');
+ c1.innerHTML=`<div class="kicker">Your progress · resumes automatically</div>
+ <div class="grid g3" style="margin-top:8px">
+   <div class="stat"><div class="n">${totalItems}</div><div class="l">practice items</div></div>
+   <div class="stat"><div class="n">${overall}%</div><div class="l">overall mastery</div></div>
+   <div class="stat"><div class="n">${mcqDone}/${MCQ.length}</div><div class="l">MCQs correct</div></div>
+   <div class="stat"><div class="n">${flashDone}/${FLASH.length}</div><div class="l">cards mastered</div></div>
+ </div>`;
+ host.appendChild(c1);
+
+ // recommended focus (adaptive)
+ const mm=mcqMastery();
+ let weak=TOPICS[0].id,wp=999;TOPICS.forEach(t=>{if(mm[t.id].pct<wp){wp=mm[t.id].pct;weak=t.id;}});
+ const allMastered=TOPICS.every(t=>mm[t.id].pct>=MASTERY);
+ const rc=el('div','card');
+ rc.style.borderLeft='4px solid var(--indigo)';
+ if(allMastered){
+   rc.innerHTML=`<div class="kicker">🎓 Recommended focus</div>
+     <p style="margin:.4em 0">Every area is at or above the ${MASTERY}% mastery mark. Switch to <b>mixed sets</b> to rehearse under exam-like conditions.</p>`;
+   const b=el('button','act btn-t','▶ Start a mixed mock set');b.onclick=()=>{FILTER_MCQ='all';startMCQSession();switchMode('mcq');};rc.appendChild(b);
+ }else{
+   rc.innerHTML=`<div class="kicker">🎯 Recommended focus</div>
+     <p style="margin:.4em 0">Your weakest area is <b>${TNAME[weak]}</b> (${mm[weak].pct}% on MCQs). Strict practice says: drill it to ${MASTERY}% before advancing.</p>`;
+   const b=el('button','act btn-i','▶ Drill '+TNAME[weak].split(' ')[0]+' now');b.onclick=()=>{FILTER_MCQ=weak;startMCQSession();switchMode('mcq');};rc.appendChild(b);
+ }
+ host.appendChild(rc);
+
+ // topic progress
+ const c2=el('div','card');
+ c2.appendChild(el('div','kicker','Mastery by exam area — click a row to study it'));
+ TOPICS.forEach(t=>{
+  const m=mast[t.id];
+  const r=el('div','topicrow');
+  r.style.cursor='pointer';
+  r.innerHTML=`<div class="ic">${t.icon}</div>
+    <div class="nm">${t.name} <span class="chip ${t.cls}">${t.pri}</span></div>
+    <div class="prog"><i style="width:${m.pct}%"></i></div>
+    <div class="pct">${m.pct}%</div>`;
+  r.onclick=()=>{FILTER_MCQ=t.id;startMCQSession();switchMode('mcq');};
+  c2.appendChild(r);
+ });
+ host.appendChild(c2);
+
+ // exam blueprint
+ const c3=el('div','card');
+ c3.innerHTML=`<div class="kicker">Exam blueprint (from your README)</div>
+ <p style="margin:.4em 0 0">3 hours · 100 marks. <b>Section A</b> = compulsory Q1 (40 marks, case study, 4–5 parts). <b>Section B</b> = answer any 3 × 20 marks.</p>
+ <table>
+  <tr><th>Section A sub-part</th><th>Typical ask</th><th>~Marks</th></tr>
+  <tr><td>Quantitative tool</td><td>Pareto chart / fishbone / control chart</td><td class="num">10</td></tr>
+  <tr><td>Role of quality tools</td><td>Why tools matter in QM</td><td class="num">8</td></tr>
+  <tr><td>Strategies (Uganda)</td><td>Promote quality as a PM</td><td class="num">12</td></tr>
+  <tr><td>Bottlenecks</td><td>Factors inhibiting quality</td><td class="num">5</td></tr>
+  <tr><td>Remedies</td><td>Practical recommendations</td><td class="num">5</td></tr>
+ </table>
+ <p class="note">Highest-frequency: 7QC Tools & QM Process appear in 100% of papers; theorists ~85%; CoQ ~75%; service quality ~70% (critical in the most recent paper).</p>`;
+ host.appendChild(c3);
+
+ // quick start
+ const c4=el('div','card');
+ c4.appendChild(el('div','kicker','Quick start'));
+ const row=el('div','row');row.style.marginTop='8px';
+ [['⚡ MCQ Rapid-Fire','btn-i','mcq'],['🃏 Flashcards','btn-t','flash'],['📝 Exam Mode','btn-g','exam'],['📈 Pareto Drill','btn-g','pareto']]
+  .forEach(([l,cl,m])=>{const b=el('button','act '+cl,l);b.onclick=()=>switchMode(m);row.appendChild(b);});
+ c4.appendChild(row);
+ host.appendChild(c4);
+}
+
+/* ============================ STUDY NOTES ============================ */
+let FILTER_NOTES='tools';
+function renderNotes(){
+ const host=$('#notes');host.innerHTML='';
+ const intro=el('div','card');
+ intro.innerHTML='<div class="kicker">📖 Study Notes · understand first, then test recall</div><p class="note">Read a topic to build understanding, then test yourself while it is fresh. Pick a topic:</p>';
+ const fr=el('div','row');fr.style.marginTop='6px';
+ TOPICS.forEach(t=>{const b=el('button','filterbtn'+(FILTER_NOTES===t.id?' on':''),t.icon+' '+t.name.split(' ')[0]);b.onclick=()=>{FILTER_NOTES=t.id;renderNotes();window.scrollTo({top:0,behavior:'smooth'});};fr.appendChild(b);});
+ intro.appendChild(fr);host.appendChild(intro);
+
+ const ti=TOPICS.find(t=>t.id===FILTER_NOTES);
+ const th=el('div','card');th.innerHTML='<h2 style="margin:0;font-size:19px">'+ti.icon+' '+ti.name+' <span class="chip '+ti.cls+'">'+ti.pri+'</span></h2>';
+ host.appendChild(th);
+
+ (NOTES[FILTER_NOTES]||[]).forEach(s=>{const c=el('div','card');c.innerHTML='<div class="kicker">'+s.h+'</div>'+s.html;host.appendChild(c);});
+
+ const cta=el('div','card');cta.style.borderLeft='4px solid var(--teal)';
+ cta.innerHTML='<div class="kicker">✅ Now lock it in — test your recall</div><p class="note">You have reviewed '+ti.name+'. Practise it now while it is fresh.</p>';
+ const row=el('div','row');row.style.marginTop='2px';
+ const b1=el('button','act btn-i','⚡ MCQ set on this topic');b1.onclick=()=>{FILTER_MCQ=FILTER_NOTES;startMCQSession();switchMode('mcq');};
+ const b2=el('button','act btn-t','🃏 Flashcards');b2.onclick=()=>{FILTER_FLASH=FILTER_NOTES;FLASH_IDX=0;switchMode('flash');};
+ const b3=el('button','act btn-ghost','📝 Written exam question');b3.onclick=()=>{FILTER_EXAM=FILTER_NOTES;switchMode('exam');};
+ row.appendChild(b1);row.appendChild(b2);row.appendChild(b3);
+ cta.appendChild(row);host.appendChild(cta);
+}
+
+/* ============================ MCQ — ADAPTIVE MASTERY LOOP ============================ */
+const MASTERY=80;        // pass mark (%) — strict mastery threshold
+const SET_SIZE=10;       // questions per set
+let FILTER_MCQ='all';
+let MQ=null;             // active session: {filter,label,order,pos,results,done,remediation}
+const mkey=o=>o.q.t+'_'+o.i;
+function shuf(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function mcqFilterPool(){return MCQ.map((q,i)=>({q,i})).filter(o=>FILTER_MCQ==='all'||o.q.t===FILTER_MCQ);}
+function mcqMastery(){const o={};TOPICS.forEach(t=>{const it=MCQ.map((q,i)=>({q,i})).filter(x=>x.q.t===t.id);
+  const c=it.filter(x=>S.mcq[mkey(x)]==='correct').length;o[t.id]={c,tot:it.length,pct:it.length?Math.round(c/it.length*100):0};});return o;}
+function suggestNextTopic(cur){const m=mcqMastery();
+  for(const t of TOPICS){if(t.id===cur)continue;if(m[t.id].pct<MASTERY)return t.id;}
+  for(const t of TOPICS){if(m[t.id].pct<MASTERY)return t.id;}
+  return null;}
+function weakestTopic(){const m=mcqMastery();let best=null;TOPICS.forEach(t=>{if(!best||m[t.id].pct<m[best].pct)best=t.id;});return best;}
+
+function startMCQSession(opts){
+ opts=opts||{};
+ let order;
+ if(opts.items){order=opts.items.slice();}
+ else{
+   const full=mcqFilterPool();
+   // serve UNSEEN questions first so every set is fresh; recycle only when the whole topic is covered
+   let unseen=full.filter(o=>!S.mcqSeen[mkey(o)]);
+   if(unseen.length===0){ full.forEach(o=>{delete S.mcqSeen[mkey(o)];}); unseen=full.slice(); } // new cycle through the topic
+   const seenWrong=shuf(full.filter(o=>S.mcqSeen[mkey(o)]&&S.mcq[mkey(o)]!=='correct'));
+   const pool=shuf(unseen).concat(seenWrong); // fresh questions first, then ones still not mastered
+   order=pool.slice(0,Math.min(SET_SIZE,full.length));
+   order.forEach(o=>{S.mcqSeen[mkey(o)]=true;}); // mark as served this cycle
+   save();
+ }
+ MQ={filter:FILTER_MCQ,label:opts.label||(FILTER_MCQ==='all'?'All areas (mixed)':TNAME[FILTER_MCQ]),
+     order:order,pos:0,results:{},done:false,remediation:!!opts.items};
+ renderMCQ();
+}
+
+function renderMCQ(){
+ const host=$('#mcq');host.innerHTML='';
+ // ---- filter bar ----
+ const fc=el('div','card');
+ fc.appendChild(el('div','kicker','⚡ MCQ Rapid-Fire · sets of '+SET_SIZE+' · pass mark '+MASTERY+'%'));
+ const fr=el('div','row');fr.style.marginTop='8px';
+ const mk=(id,label)=>{const b=el('button','filterbtn'+(FILTER_MCQ===id&&(!MQ||!MQ.remediation)?' on':''),label);
+   b.onclick=()=>{FILTER_MCQ=id;startMCQSession();};fr.appendChild(b);};
+ mk('all','All ('+MCQ.length+')');
+ TOPICS.forEach(t=>mk(t.id,t.icon+' '+t.name.split(' ')[0]+' ('+MCQ.filter(x=>x.t===t.id).length+')'));
+ fc.appendChild(fr);
+ // pool-depth indicator so you can see each set draws fresh questions
+ const fpool=mcqFilterPool();const seenCount=fpool.filter(o=>S.mcqSeen[mkey(o)]).length;
+ fc.appendChild(el('p','note','This selection has <b>'+fpool.length+' questions</b>. You have seen <b>'+seenCount+'/'+fpool.length+'</b> this cycle — each new set serves fresh questions until all are covered, then recycles.'));
+ host.appendChild(fc);
+
+ if(!MQ||(MQ.filter!==FILTER_MCQ&&!MQ.remediation)){startMCQSession();return;}
+ if(MQ.done){renderMCQResults(host);return;}
+
+ const cur=MQ.order[MQ.pos],key=mkey(cur),n=MQ.order.length;
+ const answeredCount=Object.keys(MQ.results).length;
+ const qc=el('div','card');
+ qc.innerHTML=`<div class="row spread">
+   <span class="pill">${MQ.remediation?'🎯 Retry set':MQ.label}</span>
+   <span class="pill">Q ${MQ.pos+1} / ${n}${S.mcq[key]==='correct'?' · ✅ seen-correct':''}</span></div>
+   <div class="prog" style="width:100%;margin:10px 0"><i style="width:${Math.round(answeredCount/n*100)}%"></i></div>
+   <div class="q">${cur.q.q}</div>`;
+ const optWrap=el('div');
+ let answered=(MQ.results[MQ.pos]!==undefined);
+ cur.q.o.forEach((opt,oi)=>{
+  const b=el('button','opt',opt);
+  b.onclick=()=>{
+   if(answered)return;answered=true;
+   const correct=oi===cur.q.a;
+   Array.from(optWrap.children).forEach((c,ci)=>{c.classList.add(ci===cur.q.a?'correct':(ci===oi?'wrong':'dim'));});
+   S.mcq[key]=correct?'correct':'wrong';MQ.results[MQ.pos]=correct;save();
+   qc.appendChild(el('div','explain','<b>'+(correct?'Correct. ':'Not quite. ')+'</b>'+cur.q.e));
+   nextBtn.classList.remove('hidden');skip.classList.add('hidden');
+  };
+  optWrap.appendChild(b);
+ });
+ qc.appendChild(optWrap);
+ const nav=el('div','row spread');nav.style.marginTop='6px';
+ const skip=el('button','act btn-ghost','Skip →');skip.onclick=()=>{advanceMCQ();};
+ const lastQ=(MQ.pos===n-1);
+ const nextBtn=el('button','act btn-i hidden',lastQ?'See results →':'Next →');nextBtn.onclick=()=>{advanceMCQ();};
+ nav.appendChild(skip);nav.appendChild(nextBtn);
+ qc.appendChild(nav);
+ host.appendChild(qc);
+
+ // finish-early
+ if(answeredCount>0&&!lastQ){
+   const fe=el('div','center');fe.style.marginTop='4px';
+   const b=el('button','filterbtn','Finish set early & see results');b.onclick=()=>{MQ.done=true;renderMCQ();};
+   fe.appendChild(b);host.appendChild(fe);
+ }
+}
+function advanceMCQ(){if(MQ.pos<MQ.order.length-1){MQ.pos++;renderMCQ();}else{MQ.done=true;renderMCQ();}}
+
+function renderMCQResults(host){
+ const n=MQ.order.length;
+ const correct=MQ.order.filter((o,i)=>MQ.results[i]===true).length;
+ const answered=Object.keys(MQ.results).length;
+ const pct=answered?Math.round(correct/answered*100):0;
+ const pass=pct>=MASTERY;
+ const incorrect=MQ.order.filter((o,i)=>MQ.results[i]===false);
+ // band
+ let band,bcol,bmsg;
+ if(pass){band='✅ Mastery achieved';bcol='var(--green)';bmsg='You cleared the '+MASTERY+'% pass mark. Consolidate, then advance.';}
+ else if(pct>=50){band='🟠 Developing — targeted review';bcol='var(--amber)';bmsg='Above half but below the '+MASTERY+'% mastery mark. Re-drill the ones you missed before moving on.';}
+ else{band='🔴 Re-study required';bcol='var(--red)';bmsg='Below 50%. Revisit the notes/flashcards for the weak areas, then retry — do not advance yet.';}
+
+ // header
+ const rc=el('div','card');
+ rc.innerHTML=`<div class="kicker">Set complete · ${MQ.remediation?'Retry set':MQ.label}</div>
+  <div class="row" style="align-items:center;gap:18px;margin-top:8px;flex-wrap:wrap">
+    <div class="big" style="color:${bcol}">${pct}%</div>
+    <div><div style="font-weight:800;color:${bcol};font-size:16px">${band}</div>
+    <div class="muted" style="font-size:13px">${correct} of ${answered} correct · ${bmsg}</div></div>
+  </div>`;
+ host.appendChild(rc);
+
+ // weak-area breakdown by topic (for this set)
+ const byT={};MQ.order.forEach((o,i)=>{const t=o.q.t;byT[t]=byT[t]||{c:0,n:0};byT[t].n++;if(MQ.results[i]===true)byT[t].c++;});
+ const wc=el('div','card');
+ wc.appendChild(el('div','kicker','Progress updated · breakdown by area'));
+ Object.keys(byT).forEach(t=>{const d=byT[t],p=Math.round(d.c/d.n*100);
+   const r=el('div','topicrow');
+   r.innerHTML=`<div class="ic">${TOPICS.find(x=>x.id===t).icon}</div>
+     <div class="nm">${TNAME[t]}</div>
+     <div class="prog"><i style="width:${p}%;background:${p>=MASTERY?'var(--green)':(p>=50?'var(--amber)':'var(--red)')}"></i></div>
+     <div class="pct">${d.c}/${d.n}</div>`;
+   wc.appendChild(r);});
+ host.appendChild(wc);
+
+ // missed questions list
+ if(incorrect.length){
+   const mc=el('div','card');
+   mc.appendChild(el('div','kicker','🎯 Areas to improve · '+incorrect.length+' to revisit'));
+   incorrect.forEach(o=>{const d=el('div','exam-item');d.style.padding='10px 12px';
+     d.innerHTML=`<div style="font-weight:600;font-size:13.5px">${o.q.q}</div>
+       <div class="explain" style="margin-top:6px"><b>Answer:</b> ${o.q.o[o.q.a]}. ${o.q.e}</div>`;
+     mc.appendChild(d);});
+   host.appendChild(mc);
+ }
+
+ // ---- recommendation / next-action engine ----
+ const ac=el('div','card');
+ ac.appendChild(el('div','kicker','Recommended next step'));
+ const arow=el('div','row');arow.style.marginTop='8px';
+ if(pass){
+   const nextT=suggestNextTopic(MQ.remediation?MQ.filter:FILTER_MCQ);
+   if(nextT){
+     const b=el('button','act btn-i','▶ Advance to: '+TNAME[nextT].split(' ')[0]+' '+(TOPICS.find(x=>x.id===nextT).icon));
+     b.onclick=()=>{FILTER_MCQ=nextT;startMCQSession();};arow.appendChild(b);
+     ac.appendChild(el('p','note','You’ve mastered this set. Strict practice: move to the next area that is below '+MASTERY+'% — <b>'+TNAME[nextT]+'</b>.'));
+   }else{
+     const b=el('button','act btn-t','🎉 Sit a mixed mock (All areas)');b.onclick=()=>{FILTER_MCQ='all';startMCQSession();};arow.appendChild(b);
+     ac.appendChild(el('p','note','Every area is at or above '+MASTERY+'%. Switch to full mixed sets to simulate exam conditions.'));
+   }
+   const rep=el('button','act btn-ghost','▶ Next set (fresh questions, same topic)');rep.onclick=()=>{FILTER_MCQ=MQ.remediation?MQ.filter:FILTER_MCQ;startMCQSession();};arow.appendChild(rep);
+ }else{
+   if(incorrect.length){const b=el('button','act btn-i','🎯 Retry the '+incorrect.length+' you missed');
+     b.onclick=()=>{startMCQSession({items:incorrect,label:'Retry: missed questions'});};arow.appendChild(b);}
+   const rep=el('button','act btn-g','▶ Next set (fresh questions, same topic)');rep.onclick=()=>{FILTER_MCQ=MQ.remediation?MQ.filter:FILTER_MCQ;startMCQSession();};arow.appendChild(rep);
+   let wt=weakestTopic(),wp=2;Object.keys(byT).forEach(t=>{const p=byT[t].c/byT[t].n;if(p<wp){wp=p;wt=t;}});
+   const st=el('button','act btn-ghost','📖 Study '+TNAME[wt].split(' ')[0]+' flashcards');
+   st.onclick=()=>{FILTER_FLASH=wt;FLASH_IDX=0;switchMode('flash');};arow.appendChild(st);
+   ac.appendChild(el('p','note','Strict practice: do <b>not</b> advance until this set is ≥'+MASTERY+'%. Retry the missed items or restudy the weakest area first.'));
+ }
+ ac.appendChild(arow);
+ const back=el('div','row');back.style.marginTop='10px';
+ const db=el('button','filterbtn','← Dashboard');db.onclick=()=>switchMode('dash');back.appendChild(db);
+ ac.appendChild(back);
+ ac.appendChild(el('p','note','✔ Progress saved automatically — you can close and resume any time.'));
+ host.appendChild(ac);
+}
+
+/* ============================ FLASHCARDS ============================ */
+let FILTER_FLASH='all',FLASH_IDX=0;
+function flashPool(){return FLASH.map((c,i)=>({c,i})).filter(o=>FILTER_FLASH==='all'||o.c.t===FILTER_FLASH);}
+const FLASH_STOP=new Set('the a an and or of to in for on with that this it is are be as by from at into not your you their they which what when how can use used using uses also more most than then them these those each other within over under against between both per via but its his her our we do does done having have has had will would should could may might must onto upon about above below after before during while because so such only just very much many few all any some no nor own same another also'.split(' '));
+function assessFlash(input,back){
+ const norm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9% ]+/g,' ').split(/\s+/).filter(Boolean);
+ const keyW=[...new Set(norm(back).filter(w=>w.length>4&&!FLASH_STOP.has(w)))];
+ const inW=norm(input);
+ const hit=keyW.filter(w=>inW.some(iw=>iw===w||iw.startsWith(w.slice(0,5))||w.startsWith(iw.slice(0,5))));
+ return {pct:keyW.length?Math.round(hit.length/keyW.length*100):0,hit:hit.length,total:keyW.length};
+}
+function renderFlash(){
+ const host=$('#flash');host.innerHTML='';
+ const fc=el('div','card');
+ fc.appendChild(el('div','kicker','🃏 Flashcards · active recall — write, then reveal'));
+ fc.appendChild(el('p','note','Read the prompt, <b>type what you remember</b>, then press Check &amp; reveal. Writing your recall before seeing the answer is what builds retention — it is not just a flip card.'));
+ const fr=el('div','row');fr.style.marginTop='6px';
+ const mk=(id,label)=>{const b=el('button','filterbtn'+(FILTER_FLASH===id?' on':''),label);b.onclick=()=>{FILTER_FLASH=id;FLASH_IDX=0;renderFlash();};fr.appendChild(b);};
+ mk('all','All ('+FLASH.length+')');
+ TOPICS.forEach(t=>mk(t.id,t.icon+' '+t.name.split(' ')[0]+' ('+FLASH.filter(x=>x.t===t.id).length+')'));
+ fc.appendChild(fr);host.appendChild(fc);
+
+ const pool=flashPool();
+ if(FLASH_IDX>=pool.length)FLASH_IDX=0;
+ const cur=pool[FLASH_IDX];if(!cur){host.appendChild(el('div','card','No cards.'));return;}
+ const key=cur.c.t+'_'+cur.i,known=S.flash[key]==='known';
+ let revealed=false;
+
+ const fcard=el('div','flash');
+ fcard.innerHTML=`<div class="flash-inner">
+   <div class="face front"><div class="lbl">${TNAME[cur.c.t]} · prompt</div><div class="term">${cur.c.f}</div><div class="note" style="margin-top:12px">Recall the answer, then check below</div></div>
+   <div class="face back"><div class="lbl">Answer</div><div class="body">${cur.c.b}</div></div>
+ </div>`;
+ fcard.onclick=()=>{if(revealed)fcard.classList.toggle('flip');};
+ host.appendChild(fcard);
+
+ // recall input
+ const ic=el('div','card');
+ ic.appendChild(el('div','kicker','✍️ Your recall'));
+ const ta=document.createElement('textarea');
+ ta.value=S.flashNotes[key]||'';
+ ta.placeholder='Type what you remember about this term…';
+ ta.style.cssText='width:100%;min-height:90px;border:1px solid var(--line);border-radius:10px;padding:11px 12px;font:14px/1.5 inherit;color:var(--ink);background:#fff;resize:vertical';
+ ta.oninput=()=>{S.flashNotes[key]=ta.value;save();};
+ ic.appendChild(ta);
+ const result=el('div');result.style.marginTop='8px';
+ const brow=el('div','row');brow.style.marginTop='8px';
+ const checkB=el('button','act btn-i','✅ Check &amp; reveal answer');
+ const hintB=el('button','act btn-ghost','💡 Hint');
+ brow.appendChild(checkB);brow.appendChild(hintB);
+ ic.appendChild(brow);ic.appendChild(result);host.appendChild(ic);
+
+ hintB.onclick=()=>{result.innerHTML='';const p=el('div','explain');p.innerHTML='💡 <b>Hint (start of the answer):</b> '+cur.c.b.split(/\s+/).slice(0,7).join(' ')+'…';result.appendChild(p);};
+ checkB.onclick=()=>{
+   const txt=(ta.value||'').trim();
+   if(txt.length<8){result.innerHTML='';const w=el('div','explain');w.style.borderLeftColor='var(--amber)';w.innerHTML='✍️ <b>Have a go first.</b> Write what you recall — even a phrase — then check.';result.appendChild(w);return;}
+   const a=assessFlash(txt,cur.c.b);
+   fcard.classList.add('flip');revealed=true;
+   let band,bc;
+   if(a.pct>=60){band='✅ Strong recall';bc='var(--green)';}
+   else if(a.pct>=30){band='🟠 Partial recall';bc='var(--amber)';}
+   else{band='🔴 Keep practising';bc='var(--red)';}
+   result.innerHTML='';
+   const card=el('div','ans');card.style.borderColor=bc;
+   card.innerHTML='<h4 style="color:'+bc+'">'+band+' · you recalled about '+a.pct+'% of the key terms ('+a.hit+'/'+a.total+')</h4><div class="note">The answer is now shown on the card above — compare it with what you wrote, then grade yourself.</div>';
+   result.appendChild(card);
+   gradeRow.classList.remove('hidden');
+ };
+
+ const nav=el('div','card');
+ nav.innerHTML=`<div class="row spread"><span class="pill">${FLASH_IDX+1} / ${pool.length}</span><span class="pill">${known?'✅ mastered':'in review'}</span></div>`;
+ const gradeRow=el('div','row hidden');gradeRow.style.marginTop='10px';
+ gradeRow.appendChild(el('span','note','Grade your recall:'));
+ const got=el('button','act btn-t','✓ Got it');got.onclick=()=>{S.flash[key]='known';save();FLASH_IDX=(FLASH_IDX+1)%pool.length;renderFlash();window.scrollTo({top:0,behavior:'smooth'});};
+ const review=el('button','act btn-g','↻ Need review');review.onclick=()=>{S.flash[key]='review';save();FLASH_IDX=(FLASH_IDX+1)%pool.length;renderFlash();window.scrollTo({top:0,behavior:'smooth'});};
+ gradeRow.appendChild(got);gradeRow.appendChild(review);
+ const navRow=el('div','row');navRow.style.marginTop='8px';
+ const prev=el('button','act btn-ghost','← Prev');prev.onclick=()=>{FLASH_IDX=(FLASH_IDX-1+pool.length)%pool.length;renderFlash();};
+ const next=el('button','act btn-ghost','Skip / Next →');next.onclick=()=>{FLASH_IDX=(FLASH_IDX+1)%pool.length;renderFlash();};
+ navRow.appendChild(prev);navRow.appendChild(next);
+ nav.appendChild(gradeRow);nav.appendChild(navRow);
+ host.appendChild(nav);
+}
+
+/* ============================ EXAM MODE ============================ */
+let FILTER_EXAM='all';
+function assessExam(answer,keys){
+ const low=' '+String(answer||'').toLowerCase()+' ';
+ function hitTerm(t){t=t.toLowerCase().trim();if(!t)return false;const esc=t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');return new RegExp('(^|[^a-z])'+esc,'i').test(low);}
+ const res=keys.map(k=>({label:k[0],hit:k[1].split('|').some(hitTerm)}));
+ const cov=res.filter(r=>r.hit).length;
+ return {res,cov,total:keys.length,pct:keys.length?Math.round(cov/keys.length*100):0};
+}
+function examYear(src){const y=(String(src).match(/\b(?:19|20)\d{2}\b/g)||[]).map(Number);return y.length?Math.max(...y):0;}
+function renderExam(){
+ const host=$('#exam');host.innerHTML='';
+ const fc=el('div','card');
+ fc.innerHTML='<div class="kicker">📝 Exam Mode · write, get marked against the notes</div>'+
+   '<p class="note"><b>How this works:</b> open a question, <b>recall and type your answer</b> (auto-saves), then press <b>Assess</b> — the studio marks it against the study-note key points and shows what you covered and missed. Stuck? Use <b>Hint</b> for a pointer. The full model answer unlocks after you’ve attempted it. Questions are <b>sorted newest first</b>, so the latest tests (e.g., the End-of-Module Test, 2026) appear at the top.</p>';
+ const fr=el('div','row');fr.style.marginTop='6px';
+ const mk=(id,label)=>{const b=el('button','filterbtn'+(FILTER_EXAM===id?' on':''),label);b.onclick=()=>{FILTER_EXAM=id;renderExam();};fr.appendChild(b);};
+ mk('all','All ('+EXAM.length+')');
+ TOPICS.forEach(t=>mk(t.id,t.icon+' '+t.name.split(' ')[0]+' ('+EXAM.filter(x=>x.t===t.id).length+')'));
+ fc.appendChild(fr);host.appendChild(fc);
+
+ const list=el('div','card');
+ [...EXAM].sort((a,b)=>examYear(b.src)-examYear(a.src)).forEach((q,gi)=>{
+  if(FILTER_EXAM!=='all'&&q.t!==FILTER_EXAM)return;
+  const key=q.t+'_'+EXAM.filter((x,xi)=>x.t===q.t).findIndex(x=>x===q); // stable per topic index
+  const idxInTopic=EXAM.filter(x=>x.t===q.t).indexOf(q);
+  const k=q.t+'_'+idxInTopic;
+  const done=!!S.exam[k];
+  const item=el('div','exam-item');
+  const head=el('div','exam-head');
+  head.innerHTML=`<span class="mk">${q.mk} mk</span><div style="flex:1"><div style="font-weight:600">${q.q}</div><div class="note" style="margin-top:3px">${q.src} · ${TNAME[q.t]} <span class="live-badge">${done?'· <span class="tagok">✓ mastered</span>':''}</span></div></div><span style="font-size:18px">▾</span>`;
+  const body=el('div','exam-body');
+
+  // --- your answer (editable, auto-saved) ---
+  const keys=EXAM_KEYS[k]||[];
+  const lbl=el('div','note');lbl.style.margin='10px 0 2px';
+  lbl.innerHTML='🧠 <b>Recall first.</b> The examiner is looking for about <b>'+(keys.length||'several')+' key points</b> ('+q.mk+' marks). Write your answer, then press <b>Assess</b>.';
+  const ta=document.createElement('textarea');
+  ta.value=S.examNotes[k]||'';
+  ta.placeholder='Type your answer here… (bullet points are fine). Auto-saves as you write.';
+  ta.style.cssText='width:100%;min-height:120px;border:1px solid var(--line);border-radius:10px;padding:11px 12px;font:14px/1.5 inherit;color:var(--ink);background:#fff;resize:vertical';
+  ta.oninput=()=>{S.examNotes[k]=ta.value;save();wc.textContent=ta.value.trim()?ta.value.trim().split(/\s+/).length+' words saved':'';};
+  ta.onclick=e=>e.stopPropagation();
+  const wc=el('div','note');wc.style.margin='3px 0 8px';
+  wc.textContent=ta.value.trim()?ta.value.trim().split(/\s+/).length+' words saved':'';
+
+  const ans=el('div','ans');
+  ans.innerHTML='<h4>MODEL-ANSWER FRAMEWORK — compare against your answer above</h4><ul style="margin:.2em 0 .4em;padding-left:18px">'+q.a.map(p=>'<li style="margin-bottom:5px">'+p+'</li>').join('')+'</ul>';
+  ans.classList.add('hidden');
+
+  const result=el('div');result.style.margin='6px 0';
+  const hintBox=el('div');
+
+  const brow=el('div','row');brow.style.margin='6px 0';
+  const assessB=el('button','act btn-i','✅ Assess my answer');
+  const hintB=el('button','act btn-ghost','💡 Hint');
+  const revealB=el('button','act btn-g hidden','Reveal full model answer');
+  brow.appendChild(assessB);brow.appendChild(hintB);brow.appendChild(revealB);
+
+  let hintN=0;
+  hintB.onclick=(ev)=>{ev.stopPropagation();
+    if(!keys.length){revealB.classList.remove('hidden');return;}
+    if(hintN<keys.length){const p=el('div','explain');p.style.margin='4px 0';p.innerHTML='💡 <b>Pointer '+(hintN+1)+' of '+keys.length+':</b> '+keys[hintN][0];hintBox.appendChild(p);hintN++;}
+    if(hintN>=2)revealB.classList.remove('hidden');
+    if(hintN>=keys.length)hintB.classList.add('hidden');
+  };
+  assessB.onclick=(ev)=>{ev.stopPropagation();
+    const txt=(ta.value||'').trim();result.innerHTML='';
+    if(txt.length<15){const w=el('div','explain');w.style.borderLeftColor='var(--amber)';
+      w.innerHTML='✍️ <b>Have a go first.</b> Write your attempt — recall as much as you can — then assess. Use 💡 Hint if you need a nudge.';
+      result.appendChild(w);return;}
+    if(!keys.length){revealB.classList.remove('hidden');return;}
+    const a=assessExam(txt,keys);
+    let band,bc;
+    if(a.pct>=70){band='✅ Strong';bc='var(--green)';}
+    else if(a.pct>=40){band='🟠 Partial — keep building';bc='var(--amber)';}
+    else{band='🔴 Thin — revisit the notes';bc='var(--red)';}
+    S.exam[k]=a.pct>=70;save();
+    const card=el('div','ans');card.style.borderColor=bc;
+    let hl='<h4 style="color:'+bc+'">'+band+' · '+a.pct+'% of key points ('+a.cov+'/'+a.total+')</h4>';
+    hl+='<div style="font-size:13px;font-weight:600;margin-bottom:4px">Marked against the study-note key points:</div><ul style="margin:.2em 0;padding-left:18px">';
+    a.res.forEach(r=>{hl+='<li style="margin-bottom:3px">'+(r.hit?'<span class="tagok">✓</span> ':'<span class="tagno">✗</span> ')+r.label+'</li>';});
+    hl+='</ul><div class="note">✗ = not detected in your answer. Add those points and re-assess, or reveal the full model answer to compare wording.</div>';
+    card.innerHTML=hl;result.appendChild(card);
+    revealB.classList.remove('hidden');
+    // update mastery badge in header without losing this view
+    const badge=head.querySelector('.live-badge');
+    if(badge)badge.innerHTML=a.pct>=70?'· <span class="tagok">✓ mastered</span>':'· <span class="muted">'+a.pct+'%</span>';
+  };
+  revealB.onclick=(ev)=>{ev.stopPropagation();const hid=ans.classList.toggle('hidden');revealB.textContent=hid?'Reveal full model answer':'Hide model answer';};
+
+  body.appendChild(lbl);body.appendChild(ta);body.appendChild(wc);
+  body.appendChild(brow);body.appendChild(hintBox);body.appendChild(result);body.appendChild(ans);
+  head.onclick=()=>{body.classList.toggle('open');};
+  item.appendChild(head);item.appendChild(body);
+  list.appendChild(item);
+ });
+ host.appendChild(list);
+}
+
+/* ============================ PARETO & CoQ DRILLS ============================ */
+let PSEL='B';
+function renderPareto(){
+ const host=$('#pareto');host.innerHTML='';
+ // selector
+ const sc=el('div','card');
+ sc.appendChild(el('div','kicker','📈 Pareto drill · find the “vital few” causes'));
+ sc.appendChild(el('p','note','Pick a scenario, read the data, then answer the question below. The Pareto principle says ~80% of a problem comes from a small number of causes — your job is to find how many.'));
+ const row=el('div','row');row.style.margin='8px 0';
+ ['A','B'].forEach(k=>{const b=el('button','filterbtn'+(PSEL===k?' on':''),PDATA[k].name);b.onclick=()=>{PSEL=k;renderPareto();};row.appendChild(b);});
+ sc.appendChild(row);
+ host.appendChild(sc);
+
+ const d=PDATA[PSEL];
+ // compute sorted
+ const sorted=[...d.raw].sort((a,b)=>b[1]-a[1]);
+ let cum=0;const rows=sorted.map(([n,f])=>{const pct=f/d.total*100;cum+=pct;return{n,f,pct,cum};});
+ const vitalCount=d.vital;
+
+ // ---- the question (scenario + raw data, highest-first) ----
+ const qc=el('div','card');
+ qc.innerHTML=`<div class="kicker">The scenario</div><p style="margin:.4em 0">${d.scenario}</p>`;
+ let dt='<table><tr><th>Cause (highest frequency first)</th><th>Frequency</th></tr>';
+ rows.forEach(r=>{dt+=`<tr><td>${r.n}</td><td class="num">${r.f}</td></tr>`;});
+ dt+=`<tr><td><b>Total cases</b></td><td class="num"><b>${d.total}</b></td></tr></table>`;
+ qc.innerHTML+=dt;
+ qc.innerHTML+=`<div class="explain"><b>❓ Question:</b> Starting from the most frequent cause and adding the next most frequent, how many of the <b>top causes</b> must you address so their <b>combined share reaches about 80%</b> of all ${d.total} cases? That group is the “vital few”.</div>`;
+ host.appendChild(qc);
+
+ // ---- answer choices ----
+ const gc=el('div','card');
+ gc.appendChild(el('div','kicker','Your answer'));
+ gc.appendChild(el('p','note','“Top 1” = just the single biggest cause. “Top 3” = the three biggest causes added together. Choose how many of the top causes make up ~80%:'));
+ const gr=el('div','row');gr.style.margin='8px 0';
+ const gmsg=el('div','center');gmsg.style.minHeight='22px';
+ for(let i=1;i<=rows.length;i++){const b=el('button','mini','Top '+i+(i===1?' cause':' causes'));b.onclick=()=>{
+   gr.querySelectorAll('.mini').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
+   const got=rows.slice(0,i).reduce((s,r)=>s+r.pct,0);
+   gmsg.innerHTML=(i===vitalCount)
+     ? '<span class="tagok">✓ Correct.</span> The top '+vitalCount+' causes ('+rows.slice(0,vitalCount).map(r=>r.n).join(', ')+') together reach '+rows[vitalCount-1].cum.toFixed(1)+'% — that crosses the 80% line. Reveal the worked solution below.'
+     : '<span class="tagno">Not yet.</span> The top '+i+' reach only '+got.toFixed(1)+'%. '+(got<80?'Add more causes.':'That overshoots — a smaller group already reaches ~80%.')+' Reveal the table to see.';
+ };gr.appendChild(b);}
+ gc.appendChild(gr);gc.appendChild(gmsg);host.appendChild(gc);
+
+ // reveal table
+ const tc=el('div','card');
+ const revBtn=el('button','act btn-i','▶ Reveal worked solution');
+ tc.appendChild(revBtn);
+ const tbox=el('div','hidden');tbox.style.marginTop='12px';
+ revBtn.onclick=()=>{tbox.classList.toggle('hidden');revBtn.textContent=tbox.classList.contains('hidden')?'▶ Reveal worked solution':'▼ Hide solution';if(!tbox.dataset.drawn){drawPareto(rows,d);tbox.dataset.drawn='1';}};
+ let html='<table><tr><th>Cause</th><th>Freq</th><th>%</th><th>Cumulative %</th></tr>';
+ rows.forEach((r,i)=>{const vital=i<vitalCount;const lineCls=(i===vitalCount-1)?' line80':'';
+   html+=`<tr class="${vital?'vital':''}${lineCls}"><td>${r.n}</td><td class="num">${r.f}</td><td class="num">${r.pct.toFixed(1)}</td><td class="num">${r.cum.toFixed(1)}</td></tr>`;});
+ html+=`<tr><td><b>Total</b></td><td class="num"><b>${d.total}</b></td><td class="num">100</td><td></td></tr></table>`;
+ html+=`<div class="explain"><b>Vital few (green):</b> ${rows.slice(0,vitalCount).map(r=>r.n).join(', ')} — cumulative ${rows[vitalCount-1].cum.toFixed(1)}%. ${d.insight}</div>`;
+ html+='<div style="height:300px;margin-top:14px"><canvas id="paretoCanvas"></canvas></div>';
+ tbox.innerHTML=html;
+ tc.appendChild(tbox);host.appendChild(tc);
+
+ // CoQ drill
+ renderCoQ(host);
+}
+function ord(n){return ['','1st','2nd','3rd','4th','5th','6th'][n]||n+'th';}
+function drawPareto(rows,d){
+ const cv=$('#paretoCanvas');if(!cv||!cv.getContext)return;
+ const W=cv.width=(cv.clientWidth||640), H=cv.height=300;
+ const ctx=cv.getContext('2d');ctx.clearRect(0,0,W,H);
+ const padL=40,padR=44,padT=22,padB=70, plotW=W-padL-padR, plotH=H-padT-padB;
+ const n=rows.length, maxF=Math.max(...rows.map(r=>r.f)), gap=plotW/n, bw=gap*0.58;
+ // title
+ ctx.fillStyle='#1d2333';ctx.font='600 12px -apple-system,Segoe UI,sans-serif';ctx.textAlign='center';ctx.fillText(d.name,W/2,13);
+ // axes
+ ctx.strokeStyle='#cbd0dc';ctx.lineWidth=1;ctx.beginPath();
+ ctx.moveTo(padL,padT);ctx.lineTo(padL,padT+plotH);ctx.lineTo(padL+plotW,padT+plotH);ctx.stroke();
+ // 80% reference line (cumulative axis 0-100)
+ const y80=padT+plotH*(1-80/100);
+ ctx.strokeStyle='#dc2626';ctx.setLineDash([5,4]);ctx.beginPath();ctx.moveTo(padL,y80);ctx.lineTo(padL+plotW,y80);ctx.stroke();ctx.setLineDash([]);
+ ctx.fillStyle='#dc2626';ctx.font='10px sans-serif';ctx.textAlign='left';ctx.fillText('80% line',padL+4,y80-4);
+ // bars (frequency axis) + labels
+ rows.forEach((r,i)=>{
+   const x=padL+gap*i+(gap-bw)/2, h=plotH*(r.f/maxF);
+   ctx.fillStyle=i<d.vital?'#16a34a':'#4f46e5';
+   ctx.fillRect(x,padT+plotH-h,bw,h);
+   ctx.fillStyle='#1d2333';ctx.font='10px sans-serif';ctx.textAlign='center';
+   ctx.fillText(r.f,x+bw/2,padT+plotH-h-3);
+   ctx.save();ctx.translate(padL+gap*i+gap/2,padT+plotH+10);ctx.rotate(-0.52);ctx.textAlign='right';
+   ctx.fillStyle='#6b7280';ctx.font='10px sans-serif';
+   ctx.font='9px sans-serif';ctx.fillText(r.n,0,0);ctx.restore();
+ });
+ // cumulative line + points
+ ctx.strokeStyle='#dc2626';ctx.lineWidth=2;ctx.beginPath();
+ rows.forEach((r,i)=>{const x=padL+gap*i+gap/2,y=padT+plotH*(1-r.cum/100);i?ctx.lineTo(x,y):ctx.moveTo(x,y);});
+ ctx.stroke();
+ rows.forEach((r,i)=>{const x=padL+gap*i+gap/2,y=padT+plotH*(1-r.cum/100);
+   ctx.fillStyle='#dc2626';ctx.beginPath();ctx.arc(x,y,3.2,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle='#374151';ctx.font='10px sans-serif';ctx.textAlign='center';ctx.fillText(r.cum.toFixed(0)+'%',x,y-7);});
+ ctx.textAlign='left';
+ // legend
+ ctx.font='10px sans-serif';
+ ctx.fillStyle='#16a34a';ctx.fillRect(padL,H-12,10,10);ctx.fillStyle='#6b7280';ctx.fillText('vital few',padL+14,H-3);
+ ctx.fillStyle='#4f46e5';ctx.fillRect(padL+78,H-12,10,10);ctx.fillStyle='#6b7280';ctx.fillText('other causes',padL+92,H-3);
+ ctx.strokeStyle='#dc2626';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(padL+185,H-7);ctx.lineTo(padL+205,H-7);ctx.stroke();
+ ctx.fillStyle='#6b7280';ctx.fillText('cumulative %',padL+210,H-3);
+}
+let COQ_ANS={},COQ_CHECKED=false;
+function renderCoQ(host){
+ const existing=host.querySelector('[data-coq]');if(existing)existing.remove();
+ const c=el('div','card');c.setAttribute('data-coq','1');
+ c.appendChild(el('div','kicker','💰 Cost-of-Quality drill · classify each cost (PAF model)'));
+ c.appendChild(el('div','explain','<b>❓ Question:</b> Each line below is a real quality-related cost on a project. Tap a category to file each one under the correct part of the PAF model, then press <b>Check all</b>.'));
+ const leg=el('div','note');leg.style.margin='8px 0 4px';
+ leg.innerHTML='<b>Reminder —</b> <b>Prevention</b>: stop defects happening (e.g. training). <b>Appraisal</b>: inspect/test to <i>find</i> defects before delivery. <b>Internal Failure</b>: defect caught <i>before</i> handover (rework/scrap). <b>External Failure</b>: defect found <i>after</i> the customer gets it (warranty/repairs).';
+ c.appendChild(leg);
+ const wrap=el('div');wrap.style.marginTop='8px';
+ COQ_ITEMS.forEach((it,i)=>{
+  const r=el('div','classify-item');
+  r.appendChild(el('div','',`<b>${i+1}.</b> ${it.n}`));
+  const bs=el('div','row');
+  ['P','A','IF','EF'].forEach(code=>{
+   const b=el('button','mini'+(COQ_ANS[i]===code?' sel':''),COQ_LABEL[code]);
+   b.onclick=()=>{COQ_ANS[i]=code;COQ_CHECKED=false;renderCoQ(host);};
+   bs.appendChild(b);
+  });
+  r.appendChild(bs);
+  if(COQ_CHECKED&&COQ_ANS[i]){
+   r.appendChild(el('span','',COQ_ANS[i]===it.c?'<span class="tagok">✓ correct</span>':'<span class="tagno">✗ → '+COQ_LABEL[it.c]+'</span>'));
+  }
+  wrap.appendChild(r);
+ });
+ c.appendChild(wrap);
+ const checkRow=el('div','row');checkRow.style.marginTop='8px';
+ const checkB=el('button','act btn-t','Check all');
+ const out=el('div','center');out.style.marginTop='8px';
+ checkB.onclick=()=>{COQ_CHECKED=true;renderCoQ(host);};
+ if(COQ_CHECKED){let ok=0;COQ_ITEMS.forEach((it,i)=>{if(COQ_ANS[i]===it.c)ok++;});
+   out.innerHTML=`<b>${ok}/${COQ_ITEMS.length} correct.</b> Cost of conformance = Prevention + Appraisal; Cost of non-conformance = Internal + External failure.`;}
+ checkRow.appendChild(checkB);
+ c.appendChild(checkRow);c.appendChild(out);
+ host.appendChild(c);
+}
+
+/* ============================ BOOT ============================ */
+try{
+  switchMode(S.lastMode&&MODES.includes(S.lastMode)?S.lastMode:'dash');
+}catch(err){
+  const b=document.createElement('div');
+  b.style.cssText='background:#fdeaea;border:1px solid #dc2626;color:#991b1b;padding:14px;border-radius:10px;margin:12px 0;font-size:14px';
+  b.textContent='⚠ The studio hit an error while starting: '+err.message+'. Please report this.';
+  const w=document.querySelector('.wrap');if(w)w.prepend(b);
+  console.error(err);
+}
+</script>
+</body>
+</html>

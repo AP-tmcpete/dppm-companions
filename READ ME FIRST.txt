@@ -1,0 +1,92 @@
+========================================================================
+  DPPM SEMESTER 2 - STUDENT COMPANIONS
+  UMI - Postgraduate Diploma in Project Planning & Management (2025/2026)
+  Interactive revision apps for all SIX modules. Shared for classmates.
+========================================================================
+
+WHAT THIS IS
+------------
+A set of offline, interactive study apps - one for each module:
+  - Project Quality Management
+  - Project Cost Management
+  - Project Risk & Disaster Management
+  - Project Monitoring & Evaluation
+  - Project Procurement Management
+  - Research Methods
+
+Each app has six sections: a Dashboard, Study Notes, MCQ Rapid-Fire,
+Flashcards, an Exam Mode (real past-paper & end-of-module questions with
+model-answer frameworks), and a calculation/drills tab.
+
+
+HOW TO OPEN IT
+==============
+The apps open in a web browser. Always UNZIP / EXTRACT the folder first -
+never open the files from inside the .zip preview, or the links between
+modules will not work. Then follow the steps for your device below.
+
+--- ON A COMPUTER (Windows or Mac) ---  [works best]
+1. Windows: right-click the .zip -> "Extract All..." -> Extract.
+   Mac: double-click the .zip to unzip it.
+2. Open the extracted folder and double-click:  index.html
+3. Use Google Chrome or Microsoft Edge for the smoothest experience.
+
+--- ON ANDROID PHONE / TABLET ---  [works]
+1. Extract the .zip using "Files by Google" or any file-manager app
+   (tap the zip -> Extract).
+2. In the extracted folder, tap  index.html  and choose to open it
+   with Google Chrome.
+3. If tapping does nothing, open Chrome first, type  about:blank ,
+   then use the file manager's "Open with -> Chrome" option.
+   (Saved progress works as long as you keep using the same browser.)
+
+--- ON iPhone / iPad (iOS) ---  [LIMITED - please read]
+Apple's Files app cannot properly run these apps from a local copy:
+its preview blocks the buttons and the links between modules.
+On iPhone/iPad, the reliable way is the ONLINE LINK (see next section).
+If you must try locally, an app such as "Documents by Readdle" can open
+index.html in its built-in browser - but the online link is far easier.
+
+--- BEST FOR ALL PHONES: THE ONLINE LINK ---
+For a version that works perfectly on EVERY phone (Android AND iPhone)
+with nothing to unzip, ask Peter for the web link, open it in your
+browser, and (optional) tap "Add to Home Screen" to keep it handy.
+[ Web link:  https://ap-tmcpete.github.io/dppm-companions/  ]
+
+
+YOUR PROGRESS IS SAVED - AND IT IS PRIVATE
+------------------------------------------
+- The apps remember what you have studied (MCQs answered, flashcards
+  mastered, exam questions attempted) inside your own browser, on your
+  own device. Nothing is uploaded anywhere - your progress is yours.
+- To keep it: use the SAME browser on the SAME device, and don't clear
+  your browser site-data for these files.
+- Each module has a "Reset progress" button if you want to start over.
+- Note: progress does NOT transfer between your phone and your computer,
+  or between two different browsers - each is separate.
+
+
+HOW TO STUDY WITH IT (suggested flow)
+-------------------------------------
+1. Open a module and read the Study Notes for a topic.
+2. Lock it in with the MCQ Rapid-Fire and Flashcards for that topic.
+3. Practise full answers in Exam Mode - type your answer, then reveal
+   the model-answer framework and compare.
+4. For calculation-heavy modules use the Drills tab
+   (e.g. EVM in Cost, EMV in Risk, results-chain/DAC in M&E).
+5. The Dashboard shows your weakest area and what to revise next.
+
+Navigating: open index.html (the HOME page), pick a module, then use
+the blue "All Modules" bar at the top to jump between modules.
+
+
+PLEASE NOTE
+-----------
+These are independent study aids provided "as is" to help with revision.
+They are drawn from UMI course materials and past papers but are NOT
+official and NOT endorsed by UMI. Always study alongside your official
+lecture notes and module materials.
+
+Created by Peter Arutu - shared for classmates' revision.
+Licensed CC BY-NC 4.0 (share & adapt for non-commercial use, with credit).
+========================================================================
